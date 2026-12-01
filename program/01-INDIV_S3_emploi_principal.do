@@ -1387,8 +1387,8 @@ export excel interview__key HH13 EP3 EP7 EP7B  using "$folderpath/document/EP7B.
 *replace EP7B = 12 if missing(EP7B) & EP7 < 8 & EP7==4
 *replace EP7B = 2 if missing(EP7B) & EP7 < 8 & EP7==7
 * (au T3 2026, les médianes étaient de 6 pour EP7 == 1 et de 2 pour EP7 == 7)
-imputer_mediane EP7B, cible(missing(EP7B) & EP7==1) valides(EP7B > 0 & EP7B < 9998) avant(EP7) globale
-imputer_mediane EP7B, cible(missing(EP7B) & EP7==7) valides(EP7B > 0 & EP7B < 9998) avant(EP7) globale
+imputer_mediane EP7B, cible(missing(EP7B) & EP7==1) valides(EP7B > 0 & EP7B < 9998) avant(EP7)
+imputer_mediane EP7B, cible(missing(EP7B) & EP7==7) valides(EP7B > 0 & EP7B < 9998) avant(EP7)
 
 
 //2)
@@ -1438,8 +1438,8 @@ export excel interview__key HH13 EP3 EP6a EP7 EP7B  EP8 using "$folderpath/docum
 *proposition de correction 
 
 * EP8 est un montant par période EP7 : la période est la première strate de la médiane.
-imputer_mediane EP8, cible(missing(EP8) & EP7 == 1 & EP3 == 3 & EP6a==8) valides(EP8 > 0 & EP8 < 99999998) avant(EP7) globale
-imputer_mediane EP8, cible(missing(EP8) & EP7 == 7 & EP3 == 3) valides(EP8 > 0 & EP8 < 99999998) avant(EP7) globale
+imputer_mediane EP8, cible(missing(EP8) & EP7 == 1 & EP3 == 3 & EP6a==8) valides(EP8 > 0 & EP8 < 99999998) avant(EP7)
+imputer_mediane EP8, cible(missing(EP8) & EP7 == 7 & EP3 == 3) valides(EP8 > 0 & EP8 < 99999998) avant(EP7)
 
 
 /*
@@ -1524,7 +1524,7 @@ replace EP8 = 5000 if EP8_1== "CINQ MILLE FRANC"
 * Correction : salaire nul imputé par la médiane de la même période de paiement (EP7),
 * croisée avec le statut, le secteur institutionnel, le métier CITP et la branche (replis
 * successifs). Les codes 99999998/99999999 et les zéros sont exclus du calcul.
-imputer_mediane EP8, cible(EP8==0) valides(EP8 > 0 & EP8 < 99999998) avant(EP7) globale
+imputer_mediane EP8, cible(EP8==0) valides(EP8 > 0 & EP8 < 99999998) avant(EP7)
 
 //4)
 

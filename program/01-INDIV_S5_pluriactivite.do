@@ -343,7 +343,7 @@ count if !missing(PL3_H) & PL3_H ==0
 cap drop EP3 EP11 code_citp_emp_principal branche1
 merge m:1 interview__key membres__id using "$standard_individu\INDIV_S3_emploi_principal.dta", keepus(EP3 EP11) keep(master match) nogen
 merge m:1 interview__key membres__id using "$datain_brute\membres.dta", keepus(code_citp_emp_principal branche1) keep(master match) nogen
-imputer_mediane PL3_H, cible(!missing(PL3_H) & PL3_H ==0) valides(PL3_H > 0 & PL3_H <= 168) globale
+imputer_mediane PL3_H, cible(!missing(PL3_H) & PL3_H ==0) valides(PL3_H > 0 & PL3_H <= 168)
 
 *Etape4: Les reponses données sont elles coherentes au regard des precedentes? RAS
 

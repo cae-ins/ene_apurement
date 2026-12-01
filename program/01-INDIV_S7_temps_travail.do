@@ -124,7 +124,7 @@ count if missing(WKT2) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 &
 ***COrrection: imputation par la mediane 
 
 	*************Generalisation
-imputer_mediane WKT2, cible(missing(WKT2) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998) valides(WKT2 > 0 & WKT2 < 9998) globale
+imputer_mediane WKT2, cible(missing(WKT2) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998) valides(WKT2 > 0 & WKT2 < 9998)
 
 
 ***Etape2: coherence des sauts
@@ -147,7 +147,7 @@ count if missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 &
 
 	*************Generalisation
 * T2 2026 : médiane calculée sur les seuls WKT1 == 9998
-imputer_mediane WKT3, cible(missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998) valides(WKT1 == 9998 & WKT3 > 0 & WKT3 < 9998) globale
+imputer_mediane WKT3, cible(missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998) valides(WKT1 == 9998 & WKT3 > 0 & WKT3 < 9998)
 
 
 ***Etape2: coherence des sauts
@@ -399,7 +399,7 @@ count if  !missing(WKT10) & WKT10<=0  // le nombres d'heures habituel dans l'emp
 * br WKT10 EP3 EP11 if !missing(WKT10) & WKT10<=0 // on regarde d'abord les caractéristiques de l'individu
 
 * (au T3 2026, la médiane était de 16 h pour les personnes à propre compte)
-imputer_mediane WKT10, cible(!missing(WKT10) & WKT10<=0 & inlist(EP3,3)) valides(WKT10 > 0 & WKT10 < 9998) globale
+imputer_mediane WKT10, cible(!missing(WKT10) & WKT10<=0 & inlist(EP3,3)) valides(WKT10 > 0 & WKT10 < 9998)
 
 /*
 cap drop med_WKT10_1
