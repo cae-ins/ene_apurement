@@ -56,8 +56,8 @@ gen champ_P = membre_id_v1_IND =="##N/A##" & M4Confirm>=15 & !missing(M4Confirm)
 *Etape1: Valeurs manquantes: Est ce que ceux qui devaient repondre ont veritablement repondu? 
 
 count if missing(P2) & EN_EMP==1 & champ_P==1 
-// 6 cas au T3-2026
-replace commentaire="6 individus n'ont pas repondu à la question P2'" if missing(P2) & EN_EMP==1 & champ_P==1
+// T2-2026 : 44 cas
+replace commentaire="44 individus n'ont pas repondu à la question P2'" if missing(P2) & EN_EMP==1 & champ_P==1
 quietly count if missing(P2) & EN_EMP==1 & champ_P==1
 if r(N)>0 {
 export excel interview__key membres__id HH13 EN_EMP P2 using "$folderpath/document/Erreur_P2_NA" if missing(P2) & EN_EMP==1 & champ_P==1, firstrow(variables) replace
@@ -80,8 +80,8 @@ count if !missing(P2) & !inrange(P2,1,2)
 *Etape1: Valeurs manquantes: Est ce que ceux qui devaient repondre ont veritablement repondu? 
 
 count if missing(P2a) & EN_EMP==0 & champ_P==1 
-// 6 cas au T3-2026
-replace commentaire="6 individus n'ont pas repondu à la question P2a" if missing(P2a) & EN_EMP==0 & champ_P==1
+// T2-2026 : 24 cas
+replace commentaire="24 individus n'ont pas repondu à la question P2a" if missing(P2a) & EN_EMP==0 & champ_P==1
 quietly count if missing(P2a) & EN_EMP==0 & champ_P==1
 if r(N)>0 {
 export excel interview__key membres__id HH13 EN_EMP C2 P2a using "$folderpath/document/Erreur_P2a_NA" if missing(P2a) & EN_EMP==0 & champ_P==1, firstrow(variables) replace
@@ -400,14 +400,16 @@ gen d_deb = P2bA*12 + P2bM if P2bA<9000 & inrange(P2bM,1,12)
 gen d_fin = P7A*12 + P7M  if P7A<9000  & inrange(P7M,1,12)
 gen err_date = ""
 replace err_date = "Fin avant début"              if d_fin < d_deb & !missing(d_deb, d_fin)
-replace err_date = "Fin après la collecte"        if d_fin > 2026*12+9 & !missing(d_fin)
+* Dernier mois de la collecte : fin du trimestre traité ($ene_quarter, ex. T2_2026 -> juin 2026)
+local fin_collecte = real(substr("$ene_quarter", 4, 4))*12 + 3*real(substr("$ene_quarter", 2, 1))
+replace err_date = "Fin après la collecte"        if d_fin > `fin_collecte' & !missing(d_fin)
 replace err_date = "Début avant 5 ans"            if P2bA < (2026 - AgeAnnee + 5) & P2bA<9000 & !missing(AgeAnnee, P2bA) & err_date==""
 replace err_date = "Année antérieure à 1950"      if (P2bA<1950 | P7A<1950) & !missing(P2bA) & err_date==""
 tab err_date if err_date!=""
 
 //seuil de 5 ans conservé : un début entre 5 et 14 ans est plausible (travail précoce), seul un début avant 5 ans est jugé impossible
 
-// T3-2026 : 13 fin avant début, 2 fin après collecte, 9 début avant 5 ans, 4 années < 1950
+// T3-2026 : 13 fin avant début, 2 fin après collecte, 9 début avant 5 ans, 4 années < 1950 (T2-2026 : voir le journal)
 cap export excel interview__key membres__id HH13 AgeAnnee P2bM P2bA P7M P7A err_date using "$folderpath/document/Erreur_P_dates" if err_date!="", firstrow(variables) replace
 
 // Correction : années aberrantes -> 9998 (NE SAIT PAS)

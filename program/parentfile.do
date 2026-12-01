@@ -50,10 +50,11 @@ if !regexm("$ene_quarter", "^T[1-4]_[0-9][0-9][0-9][0-9]$") {
 display as text "Racine : $folderpath | trimestre : $ene_quarter"
 
 * Module CQ (compétences, section S4) : 0 pour les trimestres où le questionnaire
-* le désactive (T3 2026 : condition 1==2 dans Survey Solutions). S4 saute alors ses
-* contrôles et imputations et sauvegarde la section telle que collectée.
+* le désactive (T3 2026 : condition 1==2 dans Survey Solutions ; T2 2026 : 18 réponses
+* à CQ1 sur 21 954 membres, section désactivée dans le apurement.do des analystes).
+* S4 saute alors ses contrôles et imputations et sauvegarde la section telle que collectée.
 global module_cq 1
-if inlist("$ene_quarter", "T3_2026") global module_cq 0
+if inlist("$ene_quarter", "T2_2026", "T3_2026") global module_cq 0
 ****Création des dossiers de travail ( lancer uniquement la première fois)
 
 /*

@@ -58,10 +58,10 @@ gen commentaire =""
 
 * Probleme 1: Valeurs manquantes 
 count if missing(FT1A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
-// 13 non réponse
+// 71 non réponse (T2 2026)
 * br if missing(FT1A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT1A1" if missing(FT1A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT1A1" if missing(FT1A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT1A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -136,7 +136,7 @@ count if FT1H == 0 & FT1M == 0
 count if missing(FT1B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 //13 non-réponse
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT1B1" if missing(FT1B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT1B1" if missing(FT1B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT1B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -208,7 +208,7 @@ count if FT1BH == 0 & FT1BM == 0
 count if missing(FT1C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 // 13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT1C1" if missing(FT1C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT1C1" if missing(FT1C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT1C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -283,7 +283,7 @@ count if FT1CH == 0 & FT1CM == 0
 count if missing(FT1D1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 // 13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT1D1" if missing(FT1D1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT1D1" if missing(FT1D1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT1D1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -354,7 +354,7 @@ count if FT1DH == 0 & FT1DM == 0
 count if missing(FT1E1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 // 13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT1E1" if missing(FT1E1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT1E1" if missing(FT1E1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT1E1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -424,7 +424,7 @@ count if FT1E1H == 0 & FT1E1M == 0
 count if missing(FT2A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 //13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT2A1" if missing(FT2A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT2A1" if missing(FT2A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT2A1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -494,7 +494,7 @@ count if FT2AH == 0 & FT2AM == 0
 count if missing(FT2B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 //13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT2B1" if missing(FT2B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT2B1" if missing(FT2B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT2B1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -563,7 +563,7 @@ count if missing(FT2C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND
 //13 non-réponses
 
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT2C1" if missing(FT2C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT2C1" if missing(FT2C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable FT2C1 n'a pas été renseignée 
 quietly count if missing(FT2C1) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -631,7 +631,7 @@ count if FT2CH == 0 & FT2CM == 0
 count if missing(FT2D1a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 //13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT2D1a" if missing(FT2D1a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT2D1a" if missing(FT2D1a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT2D1a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -700,7 +700,7 @@ count if FT2D1aH == 0 & FT2D1aM == 0
 count if missing(FT2D1b) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 //13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT2D1b" if missing(FT2D1b) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT2D1b" if missing(FT2D1b) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT2D1b) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -768,7 +768,7 @@ count if FT2D1bH == 0 & FT2D1bM == 0
 count if missing(FT2D1d) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 //13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT2D1d" if missing(FT2D1d) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT2D1d" if missing(FT2D1d) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT2D1d) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
@@ -835,7 +835,7 @@ count if FT2DH == 0 & FT2DM == 0
 count if missing(FT3a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##" 
 //13 non-réponses
 
-replace commentaire="Il y a 13 individus qui n'ont pas repondus à la question FT3a" if missing(FT3a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
+replace commentaire="Il y a 71 individus qui n'ont pas repondus à la question FT3a" if missing(FT3a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(FT3a) & M4Confirm>=15 & !missing(M4Confirm) & membre_id_v1_IND =="##N/A##"

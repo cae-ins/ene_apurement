@@ -1,7 +1,7 @@
 
 *********EMPLOI SECONDAIRE(ES) 
 
-****RESPONSABLE: RENAUD HIVITES AKATTIA(PECHOUX )
+****RESPONSABLE: AMINE
 *=============================================
 
 use "$datain_standard\INDIV_S6_emploi_secondaire.dta", clear
@@ -44,6 +44,9 @@ local eligible_es PL3 >= 1 & M4Confirm >= 15 & membre_id_v1_IND == "##N/A##" & !
 *Problem 1: Ceux qui devaient repondre ont ils repondus 
 count if missing(ES1a) & (`eligible_es')
 *RAS
+
+br if ES1a=="##N/A##" & PL3 >= 1 & M4Confirm>=15 & membre_id_v1=="##N/A##" & !missing(PL3,M4Confirm)
+
 
 *Problem 2: Ceux qui ont repondus devaient ils repondre 
 count if !missing(ES1a) & !(`eligible_es')
@@ -134,6 +137,8 @@ count if !missing(ES2b) & !(`eligible_es')
 
 *Problem 1: Ceux qui devaient repondre ont ils repondus 
 count if missing(ES2b1) & (`eligible_es')
+
+br if missing(ES2b1) & PL3 >= 1 & M4Confirm>=15 & membre_id_v1=="##N/A##" & !missing(PL3,M4Confirm)
 
 **Toute la section est vide pour cet individus
 
@@ -681,7 +686,9 @@ count if missing(ES10) & inlist(ES2g,3,4,6,7)
 * 
 * br ES1a ES1b ES2g ES10 if missing(ES10) & inlist(ES2g,3,4,6,7)
 
-replace ES10 = 1 if missing(ES10) & inlist(ES2g,3,4,6,7) & ES2g == 4 & ES1b=="TOUS TYPES DE TRAVEAUX"
+*br ES1a ES1b ES2g ES10 if missing(ES10) & inrange(ES2g,3,7)
+
+*replace ES10 = 1 if missing(ES10) & inrange(ES2g,3,7) & ES2g == 4 & ES1b=="TOUS TYPES DE TRAVEAUX"
 *replace ES10 = 9 if ES1b == "VENTE DE BOISSONS"
 *replace ES10 = 5 if ES1a == "MAÇON"
 
@@ -936,10 +943,10 @@ export excel interview__key  ES16 using "$folderpath/document/Erreur_ES16_coh1" 
 count if !missing(ES16) & inlist(ES10_1,5) & (ES4_2__2==0 & ES4_2__3==0 & ES4_2__6==0 & ES4_2__5==0 & ES4_2__9==0)
 *39 individus sont concernés 
 
-*Identification des agents ayant fait des erreurs 
+/*Identification des agents ayant fait des erreurs 
 if r(N) > 0 {
 export excel interview__key HH13  ES16 using "$folderpath/document/Erreur_ES16_coh2" if !missing(ES16) & inlist(ES10_1,5) & (ES4_2__2==0 & ES4_2__3==0 & ES4_2__6==0 & ES4_2__5==0 & ES4_2__9==0), firstrow(varlabels) replace 
-}
+}*/
 *replace ES16=. if !missing(ES16) & inlist(ES10_1,5) & (ES4_2__2==0 & ES4_2__3==0 & ES4_2__6==0 & ES4_2__5==0 & ES4_2__9==0)
 
 

@@ -238,7 +238,7 @@ count if missing(RHE1_4) & inlist(RHE1_2,1,2,3,4,5,6,7,8,9)
 cap drop med_RHE1_4
 egen med_RHE1_4 = median(RHE1_4), by(EP3 EP11 RHE1_2)
 replace RHE1_4 = med_RHE1_4 if missing(RHE1_4) & inlist(RHE1_2,1,2,3,4,5,6,7,8,9)
-cap drop mod_RHE1_3
+cap drop mod_RHE1_4
 
 
 

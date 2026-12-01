@@ -2,7 +2,7 @@
 *********ACTIVITE DES PARENTS
 
 ****RESPONSABLE: KOUADIO BROU YVES
-* [CORR 09/11/2026] Restructuration :
+* Restructuration :
 *   Partie A : roster père/mère (Activiteparent, TP1-TP6A)     -> $dataout\Activiteparent.dta
 *   Partie B : questions individuelles TP7 + tuteur (TP1A-TP6AA) -> $standard_individu\INDIV_S14_activite_parents.dta (attendu par Fusion.do)
 *   Filtre de section (CAPI) : membre_id_v1_IND == null && M4Confirm>=15  (pas de condition sur rgmen)

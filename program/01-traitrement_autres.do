@@ -349,6 +349,35 @@ replace EF4_3=138 if EF4_3_AUT=="ASSISTANTE DE DIRECTION"
 replace EF4_3=65 if EF4_3_AUT=="SERIA A 2"
 replace EF4_3=383 if EF4_3_AUT=="DERMATOLOGIE"
 
+replace EF4_3=65 if EF4_3_AUT=="DIAS"
+replace EF4_3=65 if EF4_3_AUT=="NE VEUT PAS DIRE"
+replace EF4_3=108 if EF4_3_AUT=="administration"
+replace EF4_3=65 if EF4_3_AUT=="TRAVAIL A LA SUCAF"
+replace EF4_3=402 if EF4_3_AUT=="TOURISME ET HOTELERIE"
+replace EF4_3=65 if EF4_3_AUT=="SUR LA RELIGION ISLAMIQUE"
+replace EF4_3=402 if EF4_3_AUT=="TOURISTE ET HÔTELLERIE"
+replace EF4_3=65 if EF4_3_AUT=="CHIMIQUE CONTRÔLE ET QUALITÉ"
+replace EF4_3=65 if EF4_3_AUT=="ENTOMOLOGIE MÉDICALE"
+replace EF4_3=65 if EF4_3_AUT=="CYCLE INGÉNIEUR EN GESTION COMMERCIALE"
+replace EF4_3=65 if EF4_3_AUT=="PHILOSOPHIE"
+replace EF4_3=65 if EF4_3_AUT=="QUALITE INDUSTRIE ALIMENTAIRE ET BIOCHIMI"
+replace EF4_3=65 if EF4_3_AUT=="LE GENERAL"
+*************
+
+replace EF4_3=185 if EF4_3_AUT=="PROTECTION DES VEGETAUX  DE L ENVIRONNEMENT"
+replace EF4_3=65 if EF4_3_AUT=="ALLEMAND"
+replace EF4_3=18 if EF4_3_AUT=="BACCALAURÉAT ENSEIGNEMENT GÉNÉRAL"
+replace EF4_3=9 if EF4_3_AUT=="BEPC"
+replace EF4_3=9 if EF4_3_AUT=="GENERAL"
+replace EF4_3=233 if EF4_3_AUT=="AVIATION CIVILE"
+replace EF4_3=194 if EF4_3_AUT=="MAINTENANCE ET SYSTÈMES DE PRODUCTION"
+replace EF4_3=110 if EF4_3_AUT=="PATRIMOIRE"
+replace EF4_3=235 if EF4_3_AUT=="ÉLECTRICITÉ EN BATIMENT"
+replace EF4_3=65 if EF4_3_AUT=="ESPAGNOL"
+replace EF4_3=117 if EF4_3_AUT=="GESTION DE PROJET"
+replace EF4_3=117 if EF4_3_AUT=="MANAGEMENT DES ORGANISATIONS"
+replace EF4_3=117 if EF4_3_AUT=="ANIMATRICE CULTURELLE"
+
 
 ***Vider la variable
 replace EF4_3_AUT = "" if !inlist(EF4_3,.,.a,-1) 
@@ -1060,6 +1089,31 @@ replace EF5= 9 if EF5_AUTRE =="LES PARENTS M ONT PAS MIS A L ECOLE"
 replace EF5= 4 if EF5_AUTRE =="L'AGE INSUFFISANT"
 replace EF5= 4 if EF5_AUTRE =="son âge n'est pas encore arrivé"
 replace EF5= 19 if EF5_AUTRE =="Ne voulait pas"
+************
+
+replace EF5=6 if EF5_AUTRE =="CHOIX DES PARENTS"
+replace EF5=9 if EF5_AUTRE =="MANQUE DE MOYENS"
+replace EF5=9 if EF5_AUTRE =="MANQUE DE MOYEN FINANCIER"
+replace EF5=21 if EF5_AUTRE =="franco-arabe"
+replace EF5=21 if EF5_AUTRE =="franco arabe"
+replace EF5=14 if EF5_AUTRE =="IL Y A EU UN PROBLEME DE PLACE"
+replace EF5=6 if EF5_AUTRE =="VOLONTE DES PARENTS"
+replace EF5=6 if EF5_AUTRE =="DECISION DES PARENTS"
+replace EF5=14 if EF5_AUTRE =="PAS ENCORE INSCRIT"
+replace EF5=9 if EF5_AUTRE =="MANQUE DE MOYEN"
+replace EF5=6 if EF5_AUTRE =="REFUS"
+replace EF5=6 if EF5_AUTRE =="NEGLIGENCE DE L'ECOLE PAR LES PARENTS"
+replace EF5=6 if EF5_AUTRE =="REFUS CATEGORIQUE DE L'ECOLE"
+replace EF5=14 if EF5_AUTRE =="PAS ENCORE INSCRIRE"
+replace EF5=14 if EF5_AUTRE =="SON PERE NE L'A PAQS FAIT"
+replace EF5=6 if EF5_AUTRE =="VONTE DES PARENTS"
+replace EF5=6 if EF5_AUTRE =="volonté des parents"
+replace EF5=4 if EF5_AUTRE =="n'est pas al'âge"
+replace EF5=14 if EF5_AUTRE =="NON SCOLARISÉE"
+replace EF5=1 if EF5_AUTRE =="PERTE DES PARENTS"
+replace EF5=21 if EF5_AUTRE =="SUIVI LES COURS DU SOIR"
+replace EF5=6 if EF5_AUTRE =="LE PÈRE A REFUSE"
+replace EF5=6 if EF5_AUTRE =="La peur de la chicotte"
 
 * Recodages complémentaires T3 2026 (EF5_AUTRE)
 replace EF5 = 4 if EF5_AUTRE == "L’AGE INSUFFISANT"
@@ -1411,6 +1465,47 @@ replace EF9 = 9 if EF9_Aut =="L'INDIVIDU A DU ARRÊTER PAR FAUTE DE MOYENS POUR 
 replace EF9 = 9 if EF9_Aut =="MANQUE D'ARGENT"
 replace EF9 = 19 if EF9_Aut =="DÉCISION PERSONNELLE"
 replace EF9 = 9 if EF9_Aut =="DÉCÈS DU PERE ET MANQUE DE MOYENS"
+*************
+replace EF9=2 if EF9_Aut=="RECHERCHE D'EMPLOI"
+replace EF9=9 if EF9_Aut=="MANQUE DE MOYENS FINACIERS"
+replace EF9=12 if EF9_Aut=="POUR SE MARIER"
+replace EF9=12 if EF9_Aut=="FEMME AU FOYER"
+replace EF9=1 if EF9_Aut=="DECES DU PERE"
+replace EF9=2 if EF9_Aut=="RECHERCHE DU BOULOT"
+replace EF9=9 if EF9_Aut=="MANQUE DE MOYENS FINANCIERS"
+replace EF9=9 if EF9_Aut=="Manque de finance"
+replace EF9=9 if EF9_Aut=="MANQUE DE MOYEN FINANCIER"
+replace EF9=9 if EF9_Aut=="MANQUE DE MOYENS"
+replace EF9=5 if EF9_Aut=="FEMME AU FOYE"
+replace EF9=16 if EF9_Aut=="SUIS UNE FORMATION"
+replace EF9=9 if EF9_Aut=="PROBLEMES FINANCIERS"
+replace EF9=9 if EF9_Aut=="MANQUE DE MOYEN"
+replace EF9=1 if EF9_Aut=="PAUSE"
+replace EF9=9 if EF9_Aut=="MANQUE DE MYENS FINANCIERS"
+replace EF9=9 if EF9_Aut=="Insuffisance de moyen financiers"
+replace EF9=11 if EF9_Aut=="A CAUSE D UNE INFECTION AUX PIEDS"
+replace EF9=2 if EF9_Aut=="POUR APPRENDRE UN METIER"
+replace EF9=16 if EF9_Aut=="POUR PASSER DES CONCOURS"
+replace EF9=9 if EF9_Aut=="ARRET PAR MANQUE DE MOYEN FINANCIER"
+replace EF9=1 if EF9_Aut=="REJOINDRE SA FAMILLE"
+replace EF9=2 if EF9_Aut=="RECHERCHE EMPLOI"
+replace EF9=9 if EF9_Aut=="PROBLEME FINANCIER"
+replace EF9=10 if EF9_Aut=="EXODE RURALE"
+replace EF9=1 if EF9_Aut=="DÉCÈS DES PARENTS"
+replace EF9=16 if EF9_Aut=="CONCOURS"
+replace EF9=2 if EF9_Aut=="POUR RECHERCHER DU TRAVAIL"
+replace EF9=16 if EF9_Aut=="CONCOURS ADMINISTRATIF"
+replace EF9=1 if EF9_Aut=="DIVORCE DES PARENTS"
+replace EF9=1 if EF9_Aut=="TÂCHES MÉNAGÈRES"
+replace EF9=2 if EF9_Aut=="EN EMPLOI"
+replace EF9=10 if EF9_Aut=="PAS DE TUTEUR"
+replace EF9=17 if EF9_Aut=="manque d'enseignant"
+replace EF9=6 if EF9_Aut=="FAUTE DES PARENTS"
+replace EF9=13 if EF9_Aut=="ACCOUCHEMENT"
+replace EF9=1 if EF9_Aut=="DECES DU GÉNITEUR"
+replace EF9=10 if EF9_Aut=="PROBLEME DE TUTEUR"
+replace EF9=1 if EF9_Aut=="DECES DU GENITEUR"
+replace EF9=1 if EF9_Aut=="ASSISTER SA MERE MALADE"
 
 * Recodages complémentaires T3 2026 (EF9_Aut)
 replace EF9 = 1 if EF9_Aut == "S OCCUPE DE L ENFANT"
@@ -2981,6 +3076,8 @@ replace FP3=607 if FP3_Aut=="AIDE-SOIGNANTE"
 replace FP3=607 if FP3_Aut=="MEDICO-SCOLAIRE"
 replace FP3=671 if FP3_Aut=="SECRÉTAIRE ADMINISTRATIVE"
 replace FP3=673 if FP3_Aut=="SAPEUR POMPIER"
+******
+replace FP3=18 if FP3_Aut=="TRAVAUX CHAMPETRE"
 
 
 ****Vider la variable
@@ -3818,7 +3915,12 @@ replace DIF3__8 = 1 if DIF3_Aut =="PARALYSIE"
 replace DIF3__8 = 1 if DIF3_Aut =="VIEILLESSE"
 replace DIF3__6 = 1 if DIF3_Aut =="DIFFICILE DE PARLER"
 replace DIF3__6 = 1 if DIF3_Aut =="ENFANT AUTISTE "
-
+replace DIF3__8 = 1 if DIF3_Aut =="DIFFICULTÉ À MARCHÉ"
+replace DIF3__8 = 1 if DIF3_Aut =="DIFFICULTÉS À MARCHER"
+replace DIF3__8 = 1 if DIF3_Aut =="Mal de dos."
+replace DIF3__8 = 1 if DIF3_Aut =="HANDICAP AU NIVEAU POIGNET DE LA MAIN"
+replace DIF3__8 = 1 if DIF3_Aut =="MALE DE DOS"
+replace DIF3__8 = 1 if DIF3_Aut =="DIABÉTIQUE"
 **** Vider les variables
 replace DIF3_Aut = "" if DIF3__9==0
 ****
@@ -3827,6 +3929,18 @@ replace DIF3__9 = 0 if DIF3_Aut =="ENFANT AUTISTE"
 replace DIF3__9 = 0 if DIF3_Aut =="PARALYSIE"
 replace DIF3__9 = 0 if DIF3_Aut =="VIEILLESSE"
 replace DIF3__9 = 0 if DIF3_Aut =="DIFFICILE DE PARLER"
+replace DIF3__9 = 0 if DIF3_Aut =="PREND APPUIE SUR DES OBJETS"
+replace DIF3__9 = 0 if DIF3_Aut =="ENFANT AUTISTE"
+replace DIF3__9 = 0 if DIF3_Aut =="PARALYSIE"
+replace DIF3__9 = 0 if DIF3_Aut =="VIEILLESSE"
+replace DIF3__9 = 0 if DIF3_Aut =="DIFFICILE DE PARLER"
+replace DIF3__9 = 0 if DIF3_Aut =="ENFANT AUTISTE "
+replace DIF3__9 = 0 if DIF3_Aut =="DIFFICULTÉ À MARCHÉ"
+replace DIF3__9 = 0 if DIF3_Aut =="DIFFICULTÉS À MARCHER"
+replace DIF3__9 = 0 if DIF3_Aut =="Mal de dos."
+replace DIF3__9 = 0 if DIF3_Aut =="HANDICAP AU NIVEAU POIGNET DE LA MAIN"
+replace DIF3__9 = 0 if DIF3_Aut =="MALE DE DOS"
+replace DIF3__9 = 0 if DIF3_Aut =="DIABÉTIQUE"
 
 replace DIF3_Aut = "" if DIF3__5 == 1 & regexm(lower(trim(DIF3_Aut)), "oeil artificiel gauche|proteze au pied")
 
@@ -4313,6 +4427,8 @@ replace L10=4 if L10_Aut=="CHEZ LE VOISIN"
 replace L10=4 if L10_Aut=="TOILETTES CHEZ LES VOISINS"
 replace L10=4 if L10_Aut=="TOILETTES DU VOISIN"
 replace L10=4 if L10_Aut=="UTILISENT LATRINES DU MENAGE VOISIN"
+**********
+replace L10=11 if L10_Aut=="EN BROUSSE"
 
 ** Vider
 replace L10_Aut ="" if !inlist(L10,.,.a,12) 
@@ -4390,6 +4506,12 @@ replace Q6 = 1 if Q6_Aut =="L'ENQUETE ETAIT OCCUPE"
 replace Q6 = 1 if Q6_Aut =="L ENQUETE EST TROP AGEE DONC DIFFICULTE POUR REPONDRE"
 replace Q6 = 1 if Q6_Aut =="LE CHEF DE MENAGE A DECIDE DE REPONDRE"
 replace Q6 = 1 if Q6_Aut =="LA MAISON ÉTAIT TOUJOURS FERMÉ"
+**************
+replace Q6 = 1 if Q6_Aut =="LE NUMERO N APPARTIENT PAS A DAOUDA MAIS A UN VOISIN"
+replace Q6 = 1 if Q6_Aut =="LE CM INDISPONIBLE"
+replace Q6 = 1 if Q6_Aut =="LA CM EST EN DEPLACEMENT"
+replace Q6 = 1 if Q6_Aut =="UN AUTRE MEMBRE DE FAMILLE"
+replace Q6 = 1 if Q6_Aut =="IL A ETE CELUI QUI PU EXPLIQUER A LA DAME"
 
 *vider
 
@@ -4648,6 +4770,34 @@ replace SE9=9 if SE9_Aut=="PROBLEME DE VUE"
 replace SE9=3 if SE9_Aut=="AGE AVANCE"
 replace SE9=3 if SE9_Aut=="TROP AGEE"
 replace SE9=3 if SE9_Aut=="VIEILLESSE"
+****************
+replace SE9= 11 if SE9_Aut =="ETUDE"
+replace SE9= 11 if SE9_Aut =="LES REVENUS SONT FAIBLE"
+replace SE9= 3 if SE9_Aut =="CAS DE MALADIE POUR SOIN"
+replace SE9= 11 if SE9_Aut =="FAIBLE REVENU"
+replace SE9= 11 if SE9_Aut =="LE CHAMPS A ETE RASE POUR UNE ECOLE"
+replace SE9= 11 if SE9_Aut =="apprenti non payé"
+replace SE9= 3 if SE9_Aut =="BLESSURE"
+replace SE9= 2 if SE9_Aut =="CHANGEMENT DE LOCALITE"
+replace SE9= 4 if SE9_Aut =="NOURISSE"
+replace SE9= 3 if SE9_Aut =="AGE ET MALADE"
+replace SE9= 3 if SE9_Aut =="TROP AGE"
+replace SE9= 3 if SE9_Aut =="malade"
+replace SE9= 12 if SE9_Aut =="ELLE A ETE CHASSE DE LA OU ELLE VENDAIT"
+replace SE9= 11 if SE9_Aut =="FRIGO EN PANNE"
+replace SE9= 11 if SE9_Aut =="PROBLEME DE MOYEN POUR CONTINUER COMMERCE EST TOMBE A L EAU"
+replace SE9= 11 if SE9_Aut =="IL EST ALLE AU BURKINA POUR LES OBSEQUES DE SA FILLE"
+replace SE9= 2 if SE9_Aut =="ELEVE CETAIT JUSTE POUR AIDE MAMAN"
+replace SE9= 2 if SE9_Aut =="DJOB DE VACANCES"
+replace SE9= 12 if SE9_Aut =="LA PARCELLE LEUR A ETE RETIRE"
+replace SE9= 11 if SE9_Aut =="MOYEN FINANCIER ABSENT"
+replace SE9= 5 if SE9_Aut =="ELLE EST  ALLE S OCCUPER DUN PARENT MALADE"
+replace SE9= 11 if SE9_Aut =="LA DESTRUCTION DE SON LOCAL"
+replace SE9= 7 if SE9_Aut =="ARRET DE L'ACTIVITE"
+replace SE9= 11 if SE9_Aut =="MANQUE DE FOND"
+replace SE9= 11 if SE9_Aut =="FIN DE CONTRAT"
+replace SE9= 11 if SE9_Aut =="CHASSER DE SON CHAMP DEPUIS 2025"
+replace SE9= 11 if SE9_Aut =="ABANDON DE L'APPRENTISSAGE FERRONNERIE"
 
 **Vider la variable: 
 replace SE9_Aut = "" if !inlist(SE9,.,.a,17)
@@ -5085,6 +5235,16 @@ replace EP2j = 1 if EP2j_aut =="aidant dans une entreprise familiale"
 replace EP2j = 1 if EP2j_aut =="AIDE FAMILIALE"
 replace EP2j = 1 if EP2j_aut =="Aider ma Sœur"
 *******
+
+replace EP2j = 9 if EP2j_aut =="détachement"
+replace EP2j = 1 if EP2j_aut =="apprenti mécanicien"
+replace EP2j = 1 if EP2j_aut =="SERVICE RELIGIEUX"
+replace EP2j = 2 if EP2j_aut =="RECRUTMENENT"
+replace EP2j = 11 if EP2j_aut =="J'AIDE MA TANTE"
+replace EP2j = 1 if EP2j_aut =="AIDE RESTAURATRICE"
+replace EP2j = 1 if EP2j_aut =="DOMESTIQUE"
+replace EP2j = 1 if EP2j_aut =="J'AIDE MON PAPA DANS SON CHAMP"
+replace EP2j = 9 if EP2j_aut =="APPEL DIVIN"
 
 ***Vider la variable
 replace EP2j_aut = "" if !inlist(EP2j,.,.a,12) 
@@ -5638,6 +5798,30 @@ replace EP3 = 3 if EP3_Aut =="gagne selon la recette"
 replace EP3 = 6 if EP3_Aut =="TRAVAILLE POUR UNE DAME"
 replace EP3 = 6 if EP3_Aut =="VEND POUR QUELQU UN"
 replace EP3 = 1 if EP3_Aut =="PAYER PAR TACHE"
+************
+
+replace EP3 = 5 if EP3_Aut =="IMAM"
+replace EP3 = 1 if EP3_Aut =="SUPERVISEUR"
+replace EP3 = 5 if EP3_Aut =="BÉNÉVOLAT"
+replace EP3 = 1 if EP3_Aut =="COMMISSION"
+replace EP3 = 1 if EP3_Aut =="PAYE EN FONCTION DU TRAVAIL PAYE"
+replace EP3 = 6 if EP3_Aut =="EMPLOYE BENEVOLE"
+replace EP3 = 1 if EP3_Aut =="DISPENSAIRE"
+replace EP3 = 5 if EP3_Aut =="SERVICE RELIGIEUX"
+replace EP3 = 1 if EP3_Aut =="collaboration"
+replace EP3 = 1 if EP3_Aut =="stagiaire"
+replace EP3 = 5 if EP3_Aut =="BENVOLAT"
+replace EP3 = 1 if EP3_Aut =="AIDE COMMERCANTE"
+replace EP3 = 1 if EP3_Aut =="ELEVE INFIRMIER"
+replace EP3 = 5 if EP3_Aut =="DONS DES FIDELES"
+replace EP3 = 3 if EP3_Aut =="chauffeur"
+replace EP3 = 3 if EP3_Aut =="VENDEUSE"
+replace EP3 = 5 if EP3_Aut =="PASTEUR VIS DES DONS DES FIDELES"
+replace EP3 = 1 if EP3_Aut =="APPRENTI COUTURIERE"
+replace EP3 = 1 if EP3_Aut =="PERSONNE TRAVAILLANT POUR UN TIERS"
+replace EP3 = 5 if EP3_Aut =="Travail en collaboration"
+replace EP3 = 4 if EP3_Aut =="PRESIDENT DU CONSEIL ADMINISTRATIF (ONG)"
+replace EP3 = 5 if EP3_Aut =="ENSEIGNANTE BENEVOLE"
 
 ***Vider la variable EP3_Aut : 
 replace EP3_Aut = "" if !inlist(EP3,.,.a,10)
@@ -6381,6 +6565,31 @@ replace EP6__10 =1 if EP6_Aut =="TRANSFERT INTRAFAMILIAL"
 *
 replace EP6_Aut="" if EP6__10==1 & inlist(EP6_Aut,"NON PAYÉ", "TRANSFERT INTRAFAMILIAL")
 replace EP6_Aut="" if EP6__10==1 & EP6_Aut== "TRANSFERT INTRAFAMILIAL"
+*******
+
+replace EP6__9=1 if EP6_Aut =="DONS"
+replace EP6__8=1 if EP6_Aut =="APRES LA CONDUITE"
+replace EP6__2=1 if EP6_Aut =="Paiement après vente des volailles"
+replace EP6__8=1 if EP6_Aut =="Apres le travail"
+replace EP6__8=1 if EP6_Aut =="APRES LA REPARATION"
+replace EP6__5=1 if EP6_Aut =="LES VETEMENT ET AUTRES"
+replace EP6__11=1 if EP6_Aut =="OFFRANDE"
+replace EP6__2=1 if EP6_Aut =="paiement après la vente"
+replace EP6__8=1 if EP6_Aut =="APRES  LES SOINS"
+replace EP6__8=1 if EP6_Aut =="Après le travail"
+replace EP6__2=1 if EP6_Aut =="NON LOIN DU VILLAGE"
+replace EP6__8=1 if EP6_Aut =="APRES"
+replace EP6__8=1 if EP6_Aut =="APRES LA VENTE DU PRODUIT"
+replace EP6__5=1 if EP6_Aut =="UN FOND ALOUER POUR LES DIFFERENT ACHAT ET POUR SES CHARGES"
+replace EP6__9=1 if EP6_Aut =="ARGENT DE POCHE"
+replace EP6__11=1 if EP6_Aut =="DONS DES CROYANTS"
+replace EP6__2=1 if EP6_Aut =="PAYEMENT A CHAQUE VENTE"
+replace EP6__2=1 if EP6_Aut =="PAIEMENT APRES VENTE DES PRODUIT"
+replace EP6__2=1 if EP6_Aut =="PAIEMENT APRES VENTE DE SA RÉCOLTE"
+replace EP6__11=1 if EP6_Aut =="DONS ET OFRANDES"
+replace EP6__10=1 if EP6_Aut =="ACTIVITE SOCIALE NON PAYEE"
+
+
 *****vider
 replace EP6_Aut = "" if EP6__2 == 1 & inlist(EP6_Aut, ///
  "APRES LA VENTE", ///
@@ -6404,6 +6613,29 @@ replace EP6_Aut = "" if EP6__2 == 1 & inlist(EP6_Aut, ///
  "PAIEMENT JOURNALIER", ///
  "PAIEMENT APRÈS VENTE DE LA RÉCOLTE", ///
  "PAIEMENT APRES VENTE DU PRODUIT")
+************
+
+replace EP6__6=0 if EP6_Aut =="DONS"
+replace EP6__6=0 if EP6_Aut =="APRES LA CONDUITE"
+replace EP6__6=0 if EP6_Aut =="Paiement après vente des volailles"
+replace EP6__6=0 if EP6_Aut =="Apres le travail"
+replace EP6__6=0 if EP6_Aut =="APRES LA REPARATION"
+replace EP6__6=0 if EP6_Aut =="LES VETEMENT ET AUTRES"
+replace EP6__6=0 if EP6_Aut =="OFFRANDE"
+replace EP6__6=0 if EP6_Aut =="paiement après la vente"
+replace EP6__6=0 if EP6_Aut =="APRES  LES SOINS"
+replace EP6__6=0 if EP6_Aut =="Après le travail"
+replace EP6__6=0 if EP6_Aut =="NON LOIN DU VILLAGE"
+replace EP6__6=0 if EP6_Aut =="APRES"
+replace EP6__6=0 if EP6_Aut =="APRES LA VENTE DU PRODUIT"
+replace EP6__6=0 if EP6_Aut =="UN FOND ALOUER POUR LES DIFFERENT ACHAT ET POUR SES CHARGES"
+replace EP6__6=0 if EP6_Aut =="ARGENT DE POCHE"
+replace EP6__6=0 if EP6_Aut =="DONS DES CROYANTS"
+replace EP6__6=0 if EP6_Aut =="PAYEMENT A CHAQUE VENTE"
+replace EP6__6=0 if EP6_Aut =="PAIEMENT APRES VENTE DES PRODUIT"
+replace EP6__6=0 if EP6_Aut =="PAIEMENT APRES VENTE DE SA RÉCOLTE"
+replace EP6__6=0 if EP6_Aut =="DONS ET OFRANDES"
+replace EP6__6=0 if EP6_Aut =="ACTIVITE SOCIALE NON PAYEE"
 
 * Recodages complémentaires T3 2026 (EP6_Aut)
 replace EP6__2 = 1 if EP6_Aut == "PAIEMENT A LA RECOLTE"
@@ -6585,6 +6817,31 @@ replace EP10a = 1 if EP10a_aut =="FAMILLE"
 replace EP10a = 1 if EP10a_aut =="FONCTION PUBLIQUE"
 replace EP10a = 1 if EP10a_aut =="LE GOUVERNEMENT"
 
+replace EP10a = 1 if EP10a_aut =="L' ETAT"
+replace EP10a = 1 if EP10a_aut =="MEMBRE DE LA FAMILLE"
+replace EP10a = 1 if EP10a_aut =="L'ÉTAT DE CÔTE D'IVOIRE"
+replace EP10a = 1 if EP10a_aut =="L'ÉTAT DE COTE D'IVOIRE"
+replace EP10a = 1 if EP10a_aut =="L'INDIVIDU FAIT LA RECETTE DE LA SEMAINE AU PATRON AVANT D'AVOIR SA RÉMUNÉRATION"
+replace EP10a = 1 if EP10a_aut =="MON FRÈRE"
+replace EP10a = 1 if EP10a_aut =="NOM MARI"
+replace EP10a = 1 if EP10a_aut =="ministère de la santé"
+replace EP10a = 1 if EP10a_aut =="PAIEMENT BANCAIRE"
+replace EP10a = 1 if EP10a_aut =="PAR L ETAT"
+replace EP10a = 1 if EP10a_aut =="BELLE MERE"
+replace EP10a = 1 if EP10a_aut =="MOI MÊME CHAQUE DIMANCHE APRÈS LE SERVICE"
+replace EP10a = 1 if EP10a_aut =="PAYÉ POUR LE SERVICE FOURNIE"
+replace EP10a = 1 if EP10a_aut =="SON GRAND FRÈRE"
+replace EP10a = 1 if EP10a_aut =="PAS DE PAYEMENT FIXE"
+replace EP10a = 1 if EP10a_aut =="LETAT"
+replace EP10a = 1 if EP10a_aut =="L'Etat"
+replace EP10a = 1 if EP10a_aut =="TRAVAILLEUR INDEPENDANT"
+replace EP10a = 1 if EP10a_aut =="L'état"
+****
+replace   EP10a=1  if EP10a_aut =="LA PERSONNE AVEC QUI IL TRAVAIL"
+replace   EP10a=2  if EP10a_aut =="LUI MEME"
+replace   EP10a=2  if EP10a_aut =="TRAVAILEUR FAMILIAUX"
+replace   EP10a=2  if EP10a_aut =="MON PERE"
+
 
 * Variantes non listées : l'État, un ministère, le patron ou un membre de la famille paient
 * au nom du lieu ou de l'unité où la personne travaille (code 1).
@@ -6624,7 +6881,6 @@ replace EP24_Aut="" if !inlist(EP24,.,.a,5)
 ////////////// EP25_Aut: Dans quel type de local exercez-vous votre emploi principal ? 
 *export excel  EP25_Aut  using "D:\CAE\Appurément\Export.xlsx", firstrow(variables) replace
 
-**# Bookmark #11
 *export excel EP25_Aut using "$folderpath\document\EP25_Aut.xls" if EP25_Aut!="", firstrow(variables)
 
 *export excel interview__key membres__id EP1a EP1b EP3 EP11 EP25_Aut using "$folderpath/document/EP25_Aut.xls" if EP25_Aut!="", firstrow(variables) replace 
@@ -6871,6 +7127,37 @@ replace EP25 = 9 if EP25_Aut =="MAGASIN A DOMICILE"
 replace EP25 = 9 if EP25_Aut =="ENTREPRISE FAMILIALE"
 replace EP25 = 2 if EP25_Aut =="EN PLEIN AIR EN BORDURE DE ROUTE"
 
+replace EP25 = 8 if EP25_Aut =="MARCHE DE LECOLE"
+replace EP25 = 1 if EP25_Aut =="PARTOUT"
+replace EP25 = 9 if EP25_Aut =="DANS LES CEREMONIES"
+replace EP25 = 8 if EP25_Aut =="FONCTION DU MARCHE"
+replace EP25 = 9 if EP25_Aut =="AUX ALENTOURS DES LOCALITES"
+replace EP25 = 8 if EP25_Aut =="AU SEIN DU LYCEE"
+replace EP25 = 6 if EP25_Aut =="A DOMICILE  DEVANT LA COUR"
+replace EP25 = 8 if EP25_Aut =="DANS L'ÉCOLE DU VILLAGE"
+replace EP25 = 6 if EP25_Aut =="DEVANT LA MAISON"
+replace EP25 = 1 if EP25_Aut =="PARTOUT OU JE SUIS DEMANDE"
+replace EP25 = 1 if EP25_Aut =="PARTOUT OU.NOUS SOMMES SOLLICITÉS"
+replace EP25 = 7 if EP25_Aut =="DANS UNE MAISON BIEN AMÉNAGÉE"
+replace EP25 = 12 if EP25_Aut =="CHANTIER DE CONSTRUCTION"
+replace EP25 = 9 if EP25_Aut =="DANS LA COMMUNE"
+replace EP25 = 9 if EP25_Aut =="UNE ECOLE CONFESSIONNELLE PRIVE"
+replace EP25 = 9 if EP25_Aut =="UNE ECOLE"
+replace EP25 = 8 if EP25_Aut =="ENCLOS"
+replace EP25 = 9 if EP25_Aut =="A LA SUCAF"
+replace EP25 = 8 if EP25_Aut =="DANS DES ENCLOS"
+replace EP25 = 6 if EP25_Aut =="En ligne"
+replace EP25 = 3 if EP25_Aut =="DEVANT LA COURS"
+replace EP25 = 3 if EP25_Aut =="TABLE DEVANT LA COUR"
+replace EP25 = 3 if EP25_Aut =="DEVANT LA COUR SUR DES SACS À TERRE"
+replace EP25 = 12 if EP25_Aut =="CHANTIER DU CLIENTS"
+replace EP25 = 11 if EP25_Aut =="DANS LA GARE ROUTIÈRE"
+replace EP25 = 2 if EP25_Aut =="DEVANT MON DOMICILE"
+replace EP25 = 5 if EP25_Aut =="CHEZ  LES CLIENTS EUX-MÊMES"
+replace EP25 = 6 if EP25_Aut =="a domicile"
+replace EP25 = 11 if EP25_Aut =="UNE GARE ROUTIERE"
+replace EP25 = 9 if EP25_Aut =="mosquée"
+
 
 replace EP25_Aut="" if !inlist(EP25,.,.a,13)
 
@@ -6951,6 +7238,22 @@ replace EP27A = 3 if EP27A_Aut =="LE PRIX EST CONNU PAR TOUS"
 replace EP27A = 1 if EP27A_Aut =="LE CHAUFFEUR LUI REMET UN POURBOIRE APRES CHARGEMENT"
 replace EP27A = 2 if EP27A_Aut =="POUR LA CAUSE DE DIEU"
 
+replace EP27A = 2 if EP27A_Aut =="L'EGLISE N'EST PAS UN LIEU DE COMMERCE"
+replace EP27A = 2 if EP27A_Aut =="PAS DE PRIX POUR LES SERVICES RELIGIEUX"
+replace EP27A = 2 if EP27A_Aut =="JE REÇOIS CE QUE LES PARENTS ME DONNENT"
+replace EP27A = 2 if EP27A_Aut =="LES SONT CEUX DES FIDÈLES"
+replace EP27A = 2 if EP27A_Aut =="LES SERVICES RELIGIEUX NE SONT PAS PAYANT"
+replace EP27A = 2 if EP27A_Aut =="Sa dépend du fidele"
+*************
+
+replace EP27A = 4 if EP27A_Aut =="CHACUN DONNE CE QU'IL PEUT"
+replace EP27A = 4 if EP27A_Aut =="POUR LE COMPTE DU MENAGE"
+replace EP27A = 2 if EP27A_Aut =="DIME OU OFFRANDE"
+replace EP27A = 2 if EP27A_Aut =="OFFRANDE OFFERTE PAR LES FIDÈLES"
+replace EP27A = 2 if EP27A_Aut =="DON"
+replace EP27A = 2 if EP27A_Aut =="EN FONCTION DU RESSENTI DU DONATEUR"
+replace EP27A = 1 if EP27A_Aut =="MON PERE S'EN OCCUPE"
+
 ***Vider la variable
 replace EP27A_Aut = "" if !inlist(EP27A,.,.a,6)
 
@@ -6961,6 +7264,8 @@ replace EP27B = 1 if EP27B_Aut =="POUR LA CONSOMMATION"
 replace EP27B = 1 if EP27B_Aut =="POUR LE COMPTE DU MENAGE"
 replace EP27B = 1 if EP27B_Aut =="PAS A LA VENTE"
 replace EP27B = 4 if EP27B_Aut =="C'EST L'INDIVIDU MÊME QUI FIXE SES PRIX"
+*************
+replace EP27B = 1 if EP27B_Aut =="POUR LA NOURRITURE DE MAISON"
 
 ***Vider la variable
 replace EP27B_Aut = "" if !inlist(EP27B,.,.a,6)
@@ -7120,8 +7425,31 @@ replace EP31__5 = 0 if EP31_Aut == "JOB DE VACANCES"
 replace EP31__5 = 0 if  EP31_Aut == "APPRENTI"
 replace EP31__5 = 0 if  EP31_Aut == "CONCOURS"
 replace EP31__5 = 0 if  EP31_Aut == "REGIT PAR LA FONCTION PUBLIQUE"
+**************
 
-
+replace EP31__4=1 if EP31_Aut=="PAS DE DURÉE SPÉCIFIÉE"
+replace EP31__4=1 if EP31_Aut=="PAS CONCERNE"
+replace EP31__4=1 if EP31_Aut=="RIEN DE CE QUI PRÉCÈDE"
+replace EP31__4=1 if EP31_Aut=="IMPRÉCIS"
+replace EP31__4=1 if EP31_Aut=="PAS DE DUREE SPECIFIEE"
+replace EP31__4=1 if EP31_Aut=="IMPRECIS"
+replace EP31__1=1 if EP31_Aut=="JOURNALIER"
+replace EP31__4=1 if EP31_Aut=="PAS DE CONTRAT"
+replace EP31__4=1 if EP31_Aut=="AUCUN ACCORD NI DATE PRECISE"
+replace EP31__4=1 if EP31_Aut=="aucune date précise"
+replace EP31__4=1 if EP31_Aut=="EN COURS"
+replace EP31__4=1 if EP31_Aut=="SANS DATE PRECISE"
+replace EP31__4=1 if EP31_Aut=="En cours sans date de fin spécifiée"
+replace EP31__4=1 if EP31_Aut=="AUCUN"
+replace EP31__2=1 if EP31_Aut=="TANT QUE YA DU TRAVAIL"
+replace EP31__2=1 if EP31_Aut=="EN FORMATION"
+replace EP31__1=1 if EP31_Aut=="Il (contrat/accord) couvre une saison particulière"
+replace EP31__4=1 if EP31_Aut=="AUCUN CONTRAT"
+replace EP31__4=1 if EP31_Aut=="SANS CONTRAT"
+replace EP31__4=1 if EP31_Aut=="2 ANS RENOUVELABLE"
+replace EP31__2=1 if EP31_Aut=="ENTREPRISE FAMILIALE"
+replace EP31__2=1 if EP31_Aut=="INITIATIVE PERSONNELLE"
+replace EP31__3=1 if EP31_Aut=="AIDE FAMILLIALE"
 
 ***VIDER 
 replace EP31_Aut = "" if EP31__4 == 1 & EP31_Aut == "JUSQU'A CE QU'ELLE TROUVE UN AUTRE TRAVAIL"
@@ -7215,6 +7543,30 @@ replace EP31_Aut="" if EP31__2==1 & inlist(EP31_Aut,"CONTACTÉ AU BESOIN","STAGI
 replace EP31_Aut="" if EP31__3==1 & inlist(EP31_Aut,"EMPLOI NORTMAL")
 
 replace EP31_Aut="" if EP31__4==1 & inlist(EP31_Aut,"PAS DE CONTRAT","AUCUN CONTRAT","PAS DE PERIODE SPECIFIE","PAS D'ACCORD","AUCUN ACCORD","AUCUN N'EXISTE ENTRE NOUS","AUCCUN CONTRAT")
+***********************
+replace EP31__5=0 if EP31_Aut=="PAS DE DURÉE SPÉCIFIÉE"
+replace EP31__5=0 if EP31_Aut=="PAS CONCERNE"
+replace EP31__5=0 if EP31_Aut=="RIEN DE CE QUI PRÉCÈDE"
+replace EP31__5=0 if EP31_Aut=="IMPRÉCIS"
+replace EP31__5=0 if EP31_Aut=="PAS DE DUREE SPECIFIEE"
+replace EP31__5=0 if EP31_Aut=="IMPRECIS"
+replace EP31__5=0 if EP31_Aut=="JOURNALIER"
+replace EP31__5=0 if EP31_Aut=="PAS DE CONTRAT"
+replace EP31__5=0 if EP31_Aut=="AUCUN ACCORD NI DATE PRECISE"
+replace EP31__5=0 if EP31_Aut=="aucune date précise"
+replace EP31__5=0 if EP31_Aut=="EN COURS"
+replace EP31__5=0 if EP31_Aut=="SANS DATE PRECISE"
+replace EP31__5=0 if EP31_Aut=="En cours sans date de fin spécifiée"
+replace EP31__5=0 if EP31_Aut=="AUCUN"
+replace EP31__5=0 if EP31_Aut=="TANT QUE YA DU TRAVAIL"
+replace EP31__5=0 if EP31_Aut=="EN FORMATION"
+replace EP31__5=0 if EP31_Aut=="Il (contrat/accord) couvre une saison particulière"
+replace EP31__5=0 if EP31_Aut=="AUCUN CONTRAT"
+replace EP31__5=0 if EP31_Aut=="SANS CONTRAT"
+replace EP31__5=0 if EP31_Aut=="2 ANS RENOUVELABLE"
+replace EP31__5=0 if EP31_Aut=="ENTREPRISE FAMILIALE"
+replace EP31__5=0 if EP31_Aut=="INITIATIVE PERSONNELLE"
+replace EP31__5=0 if EP31_Aut=="AIDE FAMILLIALE"
 
 *-----------------------------------------------------------------------------*
 ****EP45_autre
@@ -7231,6 +7583,8 @@ replace EP45__4=1  if EP45_autre =="TRANSPORT"
 *********
 replace EP45__2=1 if EP45_autre =="ALLOCATION FAMILIALE"
 replace EP45__4=1 if EP45_autre =="PRIME TRIMESTRIELLE D'ENCOURAGEMENT"
+*************
+replace EP45__2=1  if EP45_autre =="ALIMENTATION ET SANTE"
 
 
 *vider
@@ -7241,6 +7595,7 @@ replace EP45_autre ="" if EP45__4==1 & EP45_autre =="TRANSPORT"
 replace EP45__4=1 if EP45_autre=="BON DE CARBURANT"
 
 replace EP45_autre="" if EP45__4==1 & EP45_autre=="BON DE CARBURANT"
+replace EP45_autre="" if EP45__2==1 & EP45_autre=="ALIMENTATION ET SANTE"
 ***********
 replace EP45_autre ="" if EP45__2==1 & EP45_autre =="ALLOCATION FAMILIALE"
 replace EP45_autre ="" if EP45__4==1 & EP45_autre =="PRIME TRIMESTRIELLE D'ENCOURAGEMENT"
@@ -7509,7 +7864,6 @@ replace CQ2 = 11 if CQ2_aut =="HOTTELERIE"
 replace CQ2_aut ="" if !inlist(CQ2,.,.a,13) 
 *---------------------------------------------------------*
 ******* CQ6_Autre
-**# Bookmark #20
 *export excel CQ6_Autre using "$folderpath\document\CQ6_Autre.xls" if CQ6_Autre!="", firstrow(variables) replace
 
 replace CQ6__11 = 1 if CQ6_Autre =="AMPHATIE"
@@ -11812,8 +12166,16 @@ replace C12d = 3 if C12d_Aut=="PROBLEMES DE L AGE"
 replace C12d = 1 if C12d_Aut=="AUCUNE STRUCTURE DE CE GENRE DANS MON LIEU D HABITATION"
 replace C12d = 1 if C12d_Aut=="N'A PAS PENSÉ À S'INSCRIRE"
 
+replace C12d = 3 if C12d_Aut=="FAUTE MOYEN"
+replace C12d = 2 if C12d_Aut=="NSP"
+replace C12d = 2 if C12d_Aut=="NE SAIT PAS"
+replace C12d = 1 if C12d_Aut=="AUCUNE"
+replace C12d = 3 if C12d_Aut=="COMPTE SUR LES RELATIONS DE SON AMI POUR TROUVER DE L'EMPLOI"
+replace C12d = 3 if C12d_Aut=="PREFERE TRAVAILLER A SON PROPRE COMPTE"
+replace C12d = 2 if C12d_Aut=="NE SAIT PAS LIRE ET ÉCRIT"
+
 *vider les variables
-replace C12d_Aut="" if inlist(C12d,1,3)
+replace C12d_Aut="" if C12d != 4 // 4 = « Autre raison (Précisez) » : seul code qui garde le texte
 
 *****-------------------------------------------------------------------------*
 ////////////// P4_aut

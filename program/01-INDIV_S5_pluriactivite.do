@@ -217,10 +217,10 @@ if r(N) > 0 {
 export excel interview__key HH13 PL3_C  using "$folderpath/document/PL3_C_2" if length(PL3_C) < 2 & !missing(PL3_C), firstrow(variables) replace
 }
 
-/*
+
 ****Correction: 
 replace PL3_C="" if length(PL3_C) <2 & !missing(PL3_C)
-*/
+
 
 ***PL3_D. Tâches
 *Etape1: Valeurs manquantes: Est ce que ceux qui devaient repondre ont veritablement repondu? 
@@ -256,6 +256,7 @@ count if !missing(PL3_D1a) & EN_EMP==0
 
 *Etape3: Est ce que les reponses données sont celles qu'on atendait?
 count if !missing(PL3_D1a) & !inrange(PL3_D1a, 970, 962012)
+*br if !missing(PL3_D1a) & !inrange(PL3_D1a, 970, 962012)
 
 
 *Etape4: RAS

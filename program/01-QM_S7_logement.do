@@ -20,9 +20,10 @@ gen commentaire =""
 
 *Problem 1: Ceux qui devaient repondre ont ils repondu
 count if missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
-//1373 individus ont été identifiés 
+//1271 individus ont été identifiés 
 
-replace commentaire="Il y a 1373 individus qui n'ont pas repondus à la question L1" if missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+*br if missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+replace commentaire="Il y a 1271 individus qui n'ont pas repondus à la question L1" if missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
@@ -46,7 +47,7 @@ count if missing(L1_Aut) & L1==8
 //RAS
 
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
-count if !missing(L1_Aut) & L1!=8 // [CORR 09/11/2026] contrôle porté sur L1_Aut
+count if !missing(L1_Aut) & L1!=8
 //RAS
 
 *===================================================
@@ -71,7 +72,9 @@ count if (L2A>50 | L2A<0)  & !inlist(L2A,.,.a,98)
 count if L1==1 & L2A<3 & !missing(L2A)
 * br if L1==1 & L2A<3 & !missing(L2A)
 
-//6 observations
+*br if L1==1 & L2A<3 & !missing(L2A)
+
+
 *correction : seules les villas de 1 pièce sont reclassées en maison simple
 replace L1 = 5 if L2A <=2 & L1==1
 
@@ -90,11 +93,10 @@ count if L2A>3 & L1==6 & !missing(L2A)
 //5 individus sont concernés
 replace L2A = 3 if L2A>3 & L1==6 & !missing(L2A)
 
+*br if L2A>3 & L1==6 & !missing(L2A)
 
 //Dans une baraque c'est peu probable d'avoir plus de 3 pièces 
 count if L2A>3 & L1==7 & !missing(L2A) //RAS
-
-
 
 *====================================================================
 *L1_Aut: AUtres à peciser 
@@ -134,10 +136,9 @@ count if L2B>L2A & !missing(L2A,L2B)
 * br if L2B>L2A & !missing(L2A,L2B)
 //2 cas identifiés
 
-*Correction
-* Ramenons le nombre de pièces utilisé pour dormir au nombre de pièces total dans la maison.
-
+*br if L2B>L2A & !missing(L2A,L2B)
 replace L2B = L2A if  L2B>L2A & !missing(L2A,L2B)
+
 
 *===================================================================
 *L3. Principal matériau de construction des murs extérieurs
@@ -146,7 +147,9 @@ replace L2B = L2A if  L2B>L2A & !missing(L2A,L2B)
 *Problem 1: Ceux qui devaient repondre ont ils repondus
 count if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4)
 
-replace commentaire="Il y a 1373 individus qui n'ont pas repondus à la question L3" if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4)
+br if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4) & !missing(L1)
+
+replace commentaire="Il y a 1273 individus qui n'ont pas repondus à la question L3" if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4)
 
 *Exportation des observations pour lesquelles la variable L3 n'a pas été renseignée 
 quietly count if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4)
@@ -154,7 +157,27 @@ if r(N)>0 {
 export excel interview__key HH2 HH12 HH13 L1 using "$folderpath/document/Erreur_L3_NA"  if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4), firstrow(varlabels) replace 
 }
 
-	
+// 2 individus ayant repondu à la question L1, n'ont pas repondus ici alors qu'ils devraient le faire.
+
+**Correction
+
+/*
+// large correction pour l'individu dont l'interview__key = "63-20-01-75" car information non collecté
+replace L1 = . if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4) & !missing(L1) & interview__key == "63-20-01-75"
+
+replace L2A = . if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4) & !missing(L2A) & interview__key == "63-20-01-75"
+
+replace L2B = . if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4) & !missing(L2B) & interview__key == "63-20-01-75"
+//Nous avons vider les informations pour ce individu parce que sont questionnaire n'est pas correctement renseigné.
+*/
+
+**imputation par le mode 
+cap drop mode_L3
+egen mode_L3 = mode(L3) if !missing(L3), by(HH2 L1) minmode
+bysort HH2 L1 (mode_L3): replace mode_L3 = mode_L3[1]
+replace L3 = mode_L3 if missing(L3) & hha != "" & (rgmen == 1 | rghab == 4) & !missing(L1)
+drop mode_L3
+
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
 count if !missing(L3) &  (hha == "" | (rgmen != 1 & rghab != 4))
 //RAS
@@ -171,6 +194,8 @@ count if inlist(L3,4,5,6) & L1==1
 
 //Il est peu probable qu'une baraque ou une case soit construite en ciment,brique,geo-béton
 count if inlist(L3,1,2) & inlist(L1,6,7)
+br if inlist(L3,1,2) & inlist(L1,6,7)
+
 //2 logements sont concernés
  
 //correction 
@@ -195,13 +220,24 @@ count if !missing(L3_Aut) & L3!=7
 *Problem 1: Ceux qui devaient repondre ont ils repondus
 count if missing(L4) & hha != "" & (rgmen == 1 | rghab == 4)
 
-replace commentaire="Il y a 1373 individus qui n'ont pas repondus à la question L4" if missing(L4) & hha != "" & (rgmen == 1 | rghab == 4)
+//Parmis ces 1272 cas, 1 à renseigné la question L1. 
+br if missing(L4) & hha != "" & (rgmen == 1 | rghab == 4) & !missing(L1)
+
+replace commentaire="Il y a 1272 individus qui n'ont pas repondus à la question L4" if missing(L4) & hha != "" & (rgmen == 1 | rghab == 4)
 
 *Exportation des observations pour lesquelles la variable L4 n'a pas été renseignée 
 quietly count if missing(L4) & hha != "" & (rgmen == 1 | rghab == 4)
 if r(N)>0 {
 export excel interview__key HH2 HH12 HH13 L4 using "$folderpath/document/Erreur_L4_NA" if missing(L4) & hha != "" & (rgmen == 1 | rghab == 4), firstrow(varlabels) replace 
 }
+
+** Correction
+**imputation par le mode 
+cap drop mode_L4
+egen mode_L4 = mode(L4) if !missing(L4), by(HH2 L1) minmode
+bysort HH2 L1 (mode_L4): replace mode_L4 = mode_L4[1]
+replace L4 = mode_L4 if missing(L4) & hha != "" & (rgmen == 1 | rghab == 4) & !missing(L1)
+drop mode_L4
 
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
 count if !missing(L4) & (hha == "" | (rgmen != 1 & rghab != 4))
@@ -236,10 +272,19 @@ count if !missing(L4_Aut) & L4!=7
 *Problem 1: Ceux qui devaient repondre ont ils repondus
 count if missing(L5) &  hha != "" & (rgmen == 1 | rghab == 4)
 
-//1374 observations. Parmi ces 1374, il y a les réponses de 1373 individus qui n'ont pas répondu à la question L1. Donc nous allons faire la différence
+//1272 observations concernés, parmis ces informations un individu à correctement repondu à la question L1. 
 count if missing(L5) & !missing(L1) &  hha != "" & (rgmen == 1 | rghab == 4)
 
 * br if missing(L5) & !missing(L1) &  hha != "" & (rgmen == 1 | rghab == 4)
+
+
+replace commentaire="Il y a 1272 individus qui n'ont pas repondus à la question L5" if missing(L5) &  hha != "" & (rgmen == 1 | rghab == 4)
+
+*Exportation des observations pour lesquelles la variable L5 n'a pas été renseignée 
+quietly count if missing(L5) &  hha != "" & (rgmen == 1 | rghab == 4)
+if r(N)>0 {
+export excel interview__key HH2 HH12 HH13 L5 using "$folderpath/document/Erreur_L5_NA" if missing(L5) &  hha != "" & (rgmen == 1 | rghab == 4), firstrow(varlabels) replace
+}
 
 //1 observations
 
@@ -279,7 +324,22 @@ levelsof L5_Aut
 
 *Problem 1: Ceux qui devaient repondre ont ils repondu
 count if missing(L6) & inlist(L5,3,4)
-//RAS
+// 1 cas 
+
+replace commentaire="Il y a 1 individus qui n'a pas repondus à la question L6" if missing(L6) & inlist(L5,3,4)
+
+*Exportation des observations pour lesquelles la variable L6 n'a pas été renseignée 
+quietly count if missing(L6) & inlist(L5,3,4)
+if r(N)>0 {
+export excel interview__key HH2 HH12 HH13 L6 using "$folderpath/document/Erreur_L6_NA" if missing(L6) & inlist(L5,3,4), firstrow(varlabels) replace
+}
+
+**imputation par le mode 
+cap drop mode_L6
+egen mode_L6 = mode(L6) if !missing(L6), by(HH2 L1) minmode
+bysort HH2 L1 (mode_L6): replace mode_L6 = mode_L6[1]
+replace L6 = mode_L6 if missing(L6) & inlist(L5,3,4) & !missing(L1)
+drop mode_L6
 
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
 count if !missing(L6) & (L5!=3 & L5!=4)
@@ -287,6 +347,7 @@ count if !missing(L6) & (L5!=3 & L5!=4)
 
 *Problem 3: les valeurs renseignées sont elles permises 
 graph box L6, over(L1)
+
 
 //il y a des loyers inférieurs à 1000f
 
@@ -316,8 +377,24 @@ count if L6>25000 & inlist(L1,6,7) & !missing(L6)
 
 *Problem 1: Ceux qui devaient repondre ont ils repondus
 count if missing(L7) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
-*br L1 L3 L4 if missing(L7) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+br L1 L3 L4 if missing(L7) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+//1 cas
 
+replace commentaire="Il y a 1 individus qui n'a pas repondus à la question L7" if missing(L7) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+
+*Exportation des observations pour lesquelles la variable L7 n'a pas été renseignée 
+quietly count if missing(L7) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+if r(N)>0 {
+export excel interview__key HH2 HH12 HH13 L7 using "$folderpath/document/Erreur_L7_NA" if missing(L7) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4), firstrow(varlabels) replace
+}
+
+*Correction
+**imputation par le mode 
+cap drop mode_L7
+egen mode_L7 = mode(L7) if !missing(L7), by(HH2 L1) minmode
+bysort HH2 L1 (mode_L7): replace mode_L7 = mode_L7[1]
+replace L7 = mode_L7 if missing(L7) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+drop mode_L7
 
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
 count if !missing(L7) & (missing(L1) | hha == "" | (rgmen != 1 & rghab != 4))
@@ -357,6 +434,23 @@ levelsof L7_Aut
 *Problem 1: Ceux qui devaient repondre ont ils repondus
 count if missing(L8) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
 
+//1 cas
+
+replace commentaire="Il y a 1 individu qui n'a pas repondus à la question L8" if missing(L8) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+
+*Exportation des observations pour lesquelles la variable L8 n'a pas été renseignée 
+quietly count if missing(L8) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+if r(N)>0 {
+export excel interview__key HH2 HH12 HH13 L8 using "$folderpath/document/Erreur_L8_NA" if missing(L8) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4), firstrow(varlabels) replace
+}
+
+*Correction
+**imputation par le mode 
+cap drop mode_L8
+egen mode_L8 = mode(L8) if !missing(L8), by(HH2 L1) minmode
+bysort HH2 L1 (mode_L8): replace mode_L8 = mode_L8[1]
+replace L8 = mode_L8 if missing(L8) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+drop mode_L8
 
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
 count if !missing(L8)& (hha == "" | (rgmen != 1 & rghab != 4))
@@ -388,6 +482,23 @@ levelsof L8_Aut
 *Problem 1: Ceux qui devaient repondre ont ils repondus
 count if missing(L9) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
 
+//1 cas
+
+replace commentaire="Il y a 1 individu qui n'a pas repondus à la question L9" if missing(L9) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+
+*Exportation des observations pour lesquelles la variable L9 n'a pas été renseignée 
+quietly count if missing(L9) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+if r(N)>0 {
+export excel interview__key HH2 HH12 HH13 L9 using "$folderpath/document/Erreur_L9_NA" if missing(L9) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4), firstrow(varlabels) replace
+}
+
+*Correction
+**imputation par le mode 
+cap drop mode_L9
+egen mode_L9 = mode(L9) if !missing(L9), by(HH2 L1) minmode
+bysort HH2 L1 (mode_L9): replace mode_L9 = mode_L9[1]
+replace L9 = mode_L9 if missing(L9) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+drop mode_L9 
 
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
 count if !missing(L9) & (hha == "" | (rgmen != 1 & rghab != 4))
@@ -419,6 +530,23 @@ levelsof L9_Aut
 *Problem 1: Ceux qui devaient repondre ont ils repondus
 count if missing(L10) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
 
+//1 cas
+
+replace commentaire="Il y a 1 individu qui n'a pas repondus à la question L10" if missing(L10) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+
+*Exportation des observations pour lesquelles la variable L10 n'a pas été renseignée 
+quietly count if missing(L10) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+if r(N)>0 {
+export excel interview__key HH2 HH12 HH13 L10 using "$folderpath/document/Erreur_L10_NA" if missing(L10) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4), firstrow(varlabels) replace
+}
+
+*Correction
+**imputation par le mode 
+cap drop mode_L10
+egen mode_L10 = mode(L10) if !missing(L10), by(HH2 L1) minmode
+bysort HH2 L1 (mode_L10): replace mode_L10 = mode_L10[1]
+replace L10 = mode_L10 if missing(L10) & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)
+drop mode_L10
 
 *Problem 2: Ceux qui ont repondu devaient ils repondre 
 count if !missing(L10) & (hha == "" | (rgmen != 1 & rghab != 4))
@@ -435,10 +563,8 @@ count if inrange(L10,6,11) & inlist(L1,1,2)
 
 *Une personne habitant une baraque ou une case ne peut avoir les modalités 1,3,5,
 count if inlist(L10,1,3,5) & inlist(L1,6,7)
-//1 observations
-
-*Correction
 replace L10=8 if inlist(L10,1,3,5) & inlist(L1,6,7)
+
 
 *============================================================================
 *L10_Aut. Préciser l'autre Type de Sanitaire utilisé par le ménage
@@ -461,16 +587,73 @@ levelsof L10_Aut
 
 *Problem 1: ceux qui devaient répondre ont ils répondu 
 
-foreach var of varlist L11__1-L11__47{
-	count if missing(`var') & !missing(L1) & hha != "" & (rgmen == 1 | rghab == 4) 
+local cond `"!missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)"'
+
+foreach var of varlist L11__1-L11__47 {
+
+    quietly count if missing(`var') & `cond'
+    local n = r(N)
+
+    if `n' > 0 {
+        local s    = cond(`n' > 1, "s", "")
+        local verb = cond(`n' > 1, "ont", "a")
+
+        * Commentaire
+        replace commentaire = cond(commentaire == "", "", commentaire + " | ") + ///
+            "Il y a `n' individu`s' qui `verb' pas répondu à la question `var'" ///
+            if missing(`var') & `cond'
+
+        * Exportation des observations pour lesquelles `var' n'a pas été renseignée
+        quietly count if missing(`var') & `cond'
+        if r(N)>0 {
+        export excel interview__key HH2 HH12 HH13 `var' ///
+            using "$folderpath/document/Erreur_`var'_NA" ///
+            if missing(`var') & `cond', firstrow(varlabels) replace
+        }
+    }
 }
-//RAS 
+
+**Correction par imputation
+
+local cond `"!missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)"'
+
+foreach var of varlist L11__1-L11__47 {
+
+    quietly count if missing(`var') & `cond'
+    local n = r(N)
+
+    if `n' > 0 {
+
+        * 1. Mode par L1 × région × milieu de résidence
+        tempvar m1 m2
+        bysort L1 HH2 HH6: egen `m1' = mode(`var') if `cond', minmode
+        replace `var' = `m1' if missing(`var') & `cond'
+
+        * 2. Repli : mode par L1 seul pour les cellules sans donneur
+        bysort L1: egen `m2' = mode(`var') if `cond', minmode
+        quietly count if missing(`var') & `cond'
+        local n2 = r(N)
+        replace `var' = `m2' if missing(`var') & `cond'
+
+        display as text "`var' : `n' imputée(s), dont `n2' par repli sur L1 seul"
+
+        drop `m1' `m2'
+    }
+}
+
+* Vérification finale
+global cond `"!missing(L1) & hha != "" & (rgmen == 1 | rghab == 4)"'
+
+foreach var of varlist L11__1-L11__47 {
+    quietly count if missing(`var') & $cond
+    if r(N) > 0 display as error "`var' : `r(N)' valeur(s) encore manquante(s)"
+}
 
 *Problem 2: ceux qui ont repondus devaient ils repondre 
 foreach var of varlist L11__1-L11__47{
 	count if !missing(`var') & (hha == "" | (rgmen != 1 & rghab != 4)) 
 }
-//RAS
+
 
 *Problem 3: Les valeurs renseignées sont elles permises 
 foreach var of varlist L11__1-L11__47{

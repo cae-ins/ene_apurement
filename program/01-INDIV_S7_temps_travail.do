@@ -160,7 +160,7 @@ count if missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 &
 
 	*************Generalisation
 cap drop med_WKT3
-egen med_WKT3 = median(WKT3), by(EP3 EP11)
+egen med_WKT3 = median(WKT3) if WKT1==9998, by(EP3 EP11) // T2 2026 : médiane calculée sur les seuls WKT1 == 9998
 *egen med_WKT3 = median(WKT3), by(EP3 EP11 code_citp_emp_principal)
 
 replace WKT3 = med_WKT3 if missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998
@@ -195,7 +195,7 @@ export excel interview__key HH13 WKT4  using "$folderpath/document/WKT4_Manquant
 
 *Correction :
 
-replace WKT4 = 2 if (EN_EMP==1 & M4Confirm >= 15 & missing(WKT4) & !inlist(M4Confirm,.,.a))
+replace WKT4 = 2 if missing(WKT4) & EN_EMP==1 & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & !inlist(WKT1,.,.a,9998) // T2 2026 : WKT4 n'est posée que si WKT1 est renseignée
 
 ***Etape2: coherence des sauts
 

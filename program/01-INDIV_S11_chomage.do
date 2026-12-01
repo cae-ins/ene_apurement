@@ -281,6 +281,7 @@ if r(N) > 0 {
 export excel interview__key HH12 HH13 C9 using "$folderpath/document/C9" if missing(C9) & (EN_EMP == 0 & (SRH1 == 1 | SRH2 == 1 | SRH2A == 1) & SRH11== 1 & M4Confirm>=15 & !inlist(M4Confirm, ., .a) & inlist(membre_id_v1_IND, "", "##N/A##")),  firstrow(variables) replace
 }
 
+ta C9 if EN_EMP == 0 & (SRH1 == 1 | SRH2 == 1 | SRH2A == 1) & SRH11== 1 & M4Confirm>=15 & .>=M4Confirm
 * Calculer le 95e percentile de C9
 summarize C9, detail
 local q95 = r(p95)

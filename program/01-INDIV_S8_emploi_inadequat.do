@@ -1,11 +1,11 @@
 
 *********SITUATION D'EMPLOI INADEQUATES
-
 ****RESPONSABLE: KOUADIO BROU YVES
 *=============================================
 **********Importation 
 *global datain_brute "C:\apurement_ENE\bases"
 *display "$datain_brute"
+
 
 use "$datain_standard\INDIV_S8_emploi_inadequat.dta", clear
 
@@ -51,11 +51,11 @@ gen commentaire =""
 **#WKI1. Souhaitez-vous changer votre emploi actuel?
 *Etape1: Valeurs manquantes: Est ce que ceux qui devaient repondre ont veritablement repondu? 
 count if missing(WKI1) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
-//11 CAS, Toute la section est vide pour ces individus
+//14 CAS, Toute la section est vide pour ces individus
 
 * br if missing(WKI1) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
 
-replace commentaire="Il y a 11 individus qui n'ont pas repondus à la question WKI1" if missing(WKI1) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
+replace commentaire="Il y a 14 individus qui n'ont pas repondus à la question WKI1" if missing(WKI1) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(WKI1) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
@@ -96,7 +96,7 @@ count if  missing(WKI2__`i') & EN_EMP == 1 & M4Confirm >= 15 & !inlist(M4Confirm
 
 **correction
 
-* // [CORR 09/11/2026 - validé] WKI2 est un choix multiple OUI/NON : .a -> 0 ("Non") uniquement si au moins un "Oui" est coché
+* // WKI2 est un choix multiple OUI/NON : .a -> 0 ("Non") uniquement si au moins un "Oui" est coché
 cap drop nb_oui_WKI2 nb_na_WKI2
 egen nb_oui_WKI2 = anycount(WKI2__1-WKI2__13), values(1)
 gen nb_na_WKI2 = 0
@@ -152,15 +152,16 @@ forvalues i = 1/13 {
 count if missing(WKI2_Aut) & WKI2__13 == 1
 
 **Etape2: Coherence des sauts
-count if !missing(WKI2_Aut) & WKI2__13 != 1 // [CORR 09/11/2026]
+count if !missing(WKI2_Aut) & WKI2__13 != 1
 
 ******WKI3. Au cours de la période allant du %DateJ30% au %DateJ0% , avez-vous cherché un travail supplémentaire ou un autre travail rémunéré ?
 
 *Etape1: Valeurs manquantes: Est ce que ceux qui devaient repondre ont veritablement repondu? 
 count if missing(WKI3) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
 
+br if missing(WKI3) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a) & !missing(WKI1)
 
-replace commentaire="Il y a 11 individus qui n'ont pas repondus à la question WKI3" if missing(WKI3) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
+replace commentaire="Il y a 15 individus qui n'ont pas repondus à la question WKI3" if missing(WKI3) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(WKI3) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
@@ -168,6 +169,10 @@ if r(N)>0 {
 export excel interview__key HH13 WKI3 using "$folderpath/document/Erreur_WKI3_NA" if missing(WKI3) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a), firstrow(varlabels) replace
 }
 
+// 1 individu ayant repondu à la question WKI1 n'y figure pas mais nous allons faire une imputation au vue de son questionnaire
+
+**Correction
+replace WKI3 = 3 if missing(WKI3) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a) & !missing(WKI1)
 
 *Etape2: Coherence des sauts: Est ce que ceux qui ont repondu devaient repondre? 
 count if !missing(WKI3) & (EN_EMP == 0 |  M4Confirm<15) 
@@ -181,13 +186,20 @@ count if !missing(WKI3) & !inrange(WKI3,1,3)
 
 count if missing(WKI4) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
 
-replace commentaire="Il y a 11 individus qui n'ont pas repondus à la question WKI4" if missing(WKI4) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
+br if missing(WKI4) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a) & !missing(WKI1)
+
+replace commentaire="Il y a 15 individus qui n'ont pas repondus à la question WKI4" if missing(WKI4) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
 
 *Exportation des observations pour lesquelles la variable L1 n'a pas été renseignée 
 quietly count if missing(WKI4) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a)
 if r(N)>0 {
 export excel interview__key HH13 WKI4 using "$folderpath/document/Erreur_WKI4_NA" if missing(WKI4) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a), firstrow(varlabels) replace
 }
+
+**Correction
+//parmis ces 15 individus 1 a correctement renseigné la question 1
+
+replace WKI4 = 2 if missing(WKI4) & EN_EMP == 1 &  M4Confirm>=15 & !inlist(M4Confirm,.,.a) & !missing(WKI1)
 
 *Etape2: Coherence des sauts: Est ce que ceux qui ont repondu devaient repondre? 
 count if !missing(WKI4) & (EN_EMP == 0 |  M4Confirm<15) 
@@ -215,7 +227,7 @@ count if missing(WKI6) & WKI5==1 & membre_id_v1_IND== "##N/A##"
 *br membre_id_v1_IND WKI5 WKI6 if missing(WKI6) & WKI5==1 & membre_id_v1_IND== "##N/A##" 
 
 *Etape2: Coherence des sauts: Est ce que ceux qui ont repondu devaient repondre? 
-count if !missing(WKI6) & (WKI5!=1 | membre_id_v1_IND!= "##N/A##") // [CORR 09/11/2026] l'ancien test répétait l'étape 1
+count if !missing(WKI6) & (WKI5!=1 | membre_id_v1_IND!= "##N/A##") 
 
 *Etape3: Est ce que les reponses données sont celles qu'on atendait? 
 count if !missing(WKI6) & WKI6 >= 70 & WKI6 != 9998
@@ -256,4 +268,4 @@ export excel interview__key HH13 WKI7 WKI7_Aut  using "$folderpath/document/WKI7
 
 drop HH13 M4Confirm EN_EMP membre_id_v1_IND HH2 HH1 HH2 HH3
 
-save "$standard_individu\INDIV_S8_emploi_inadequat.dta", replace
+save "$standard_individu\INDIV_S8_emploi_inadequat.dta", replace

@@ -46,7 +46,7 @@ calcul_en_emploi
 ///////////////////////////////////////////////////////////////////////////
 ******SE1
 ***Etape1: Valeurs manquantes et corrrection
-count if missing(SE1) & M4Confirm>=15 & !inlist(M4Confirm, ., .a) // 18 cas
+count if missing(SE1) & M4Confirm>=15 & !inlist(M4Confirm, ., .a) // 6 cas
 
 *br if missing(SE1) & M4Confirm>=15 & !inlist(M4Confirm, ., .a)
 
@@ -236,4 +236,4 @@ drop  Statut_Res AgeAnnee HH12 HH13 MODINTR M4Confirm
 
 *drop membre_id_v1_IND
 
-save "$standard_individu\INDIV_S2_situation_emploi.dta", replace
+save "$standard_individu\INDIV_S2_situation_emploi.dta", replace

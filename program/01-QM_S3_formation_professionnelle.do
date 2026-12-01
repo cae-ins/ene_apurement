@@ -1,7 +1,7 @@
 *******************************************************************************
 *      VERIFICATION ET TRAITEMENT DE LA SECTION                               *
 *      "FORMATION PROFESSIONNELLE ET APPRENTISSAGE"                           *
-*      ENQUETE EMPLOI - VOLET MENAGE (ENEM) - T3 2026                         *
+*      ENQUETE EMPLOI - VOLET MENAGE (ENEM) - T2 2026                         *
 *                                                                             *
 *      RESPONSABLE : DIABATE BEN ISMAEL                                       *
 *                                                                             *
@@ -10,8 +10,6 @@
 *      Sortie : $standard_menage\QM_S3_formation_professionnelle.dta          *
 *      Erreurs: $folderpath/document/Err_FP*.xlsx                             *
 *                                                                             *
-*      Les effectifs notés en commentaire (//) sont ceux observés sur la      *
-*      base T3 2026 au 06/11/2026.                                            *
 *******************************************************************************
 
 **********************LES ETAPES DE L'APUREMENT*********************************
@@ -44,19 +42,20 @@ end
 
 *--- Ouverture et fusion des bases
 use "$datain_standard\QM_S3_formation_professionnelle.dta", clear
+// 21 921 individus
 
 merge m:1 interview__key using "$brute_menage_work", keepus(V1interviewkey rgmen HH01 HH2 HH2A HH4 HH8 HH12 HH13 rghab hh)
 keep if _merge == 3
 drop _merge
 
-* NB : membre_id_v1 est déjà dans la base formation, on ne le reprend pas
+* NB : membre_id_v1 et Cohorte1 sont déjà dans la base formation
 merge 1:1 interview__key membres__id using "$datain_brute\membres.dta", keepus(AgeAnnee Statut_Res M6_A)
 keep if _merge == 3
 drop _merge
-// 24 502 individus après fusion (aucune perte)
+// 21 921 individus après fusion (aucune perte)
 
 *--- Variables d'identification reprises dans tous les exports
-local id interview__key membres__id M0 HH2 HH12 HH13 rgmen
+local id interview__key membres__id M0 Cohorte1 HH2 HH12 HH13 rgmen
 
 *--- Variable commentaire (les commentaires s'ajoutent les uns aux autres)
 cap drop commentaire
@@ -66,6 +65,10 @@ gen commentaire = ""
 *    FP2 à FP5 et FP7 ne sont posées qu'aux nouveaux membres
 cap drop nouveau
 gen nouveau = (membre_id_v1 == "##N/A##")
+// 413 nouveaux membres
+
+// NB : les doublons de cle_individu (90 ménages enquêtés deux fois) sont
+// exportés dans le programme de la section Education (Erreur_doublon_cle_individu)
 
 
 *==============================================================================*
@@ -75,10 +78,19 @@ gen nouveau = (membre_id_v1 == "##N/A##")
 
 ** 1. Valeurs manquantes
 count if missing(FP1) & AgeAnnee >= 6 & !missing(AgeAnnee) & Statut_Res == 1
-// 229 individus n'ont pas répondu
+// 347 individus n'ont pas répondu, dans 93 ménages
+
+*--- NOUVEAU : ménages où la section n'a été remplie pour aucun membre
+cap drop nb_FP1 section_vide
+bysort interview__key : egen nb_FP1 = total(!missing(FP1))
+gen section_vide = (nb_FP1 == 0)
+label var section_vide "Section FP vide pour tout le ménage"
+
+count if missing(FP1) & AgeAnnee >= 6 & !missing(AgeAnnee) & Statut_Res == 1 & section_vide == 1
+// 89 ménages ont la section entièrement vide (presque tous les cas)
 
 replace commentaire = commentaire + "FP1 non renseigné; " if missing(FP1) & AgeAnnee >= 6 & !missing(AgeAnnee) & Statut_Res == 1
-export_err `id' FP1 AgeAnnee Statut_Res commentaire if missing(FP1) & AgeAnnee >= 6 & !missing(AgeAnnee) & Statut_Res == 1, fichier(Err_FP1_NA)
+export_err `id' FP1 AgeAnnee Statut_Res section_vide commentaire if missing(FP1) & AgeAnnee >= 6 & !missing(AgeAnnee) & Statut_Res == 1, fichier(Err_FP1_NA)
 
 ** 2. Vérification des sauts : ceux qui ont répondu devaient-ils répondre ?
 count if !missing(FP1) & (AgeAnnee < 6 | missing(AgeAnnee) | Statut_Res != 1)
@@ -88,9 +100,12 @@ count if !missing(FP1) & (AgeAnnee < 6 | missing(AgeAnnee) | Statut_Res != 1)
 count if !inrange(FP1, 1, 2) & !missing(FP1)
 // RAS
 
+count if FP1 == 1
+// 2 801 individus déclarent une formation professionnelle / un apprentissage
+
 ** 4. Vraisemblance : formation professionnelle déclarée avant 10 ans
 count if FP1 == 1 & AgeAnnee < 10
-// 23 enfants de 6 à 9 ans déclarés en formation professionnelle / apprentissage
+// 14 enfants de 6 à 9 ans déclarés en formation professionnelle / apprentissage
 
 replace commentaire = commentaire + "Formation pro déclarée avant 10 ans; " if FP1 == 1 & AgeAnnee < 10
 export_err `id' FP1 FP2 FP3 FP3_Aut FP6 AgeAnnee commentaire if FP1 == 1 & AgeAnnee < 10, fichier(Err_FP1_vraisemblance)
@@ -103,7 +118,7 @@ export_err `id' FP1 FP2 FP3 FP3_Aut FP6 AgeAnnee commentaire if FP1 == 1 & AgeAn
 
 ** 1. Valeurs manquantes
 count if missing(FP2) & FP1 == 1 & nouveau == 1
-// RAS
+// RAS (17 nouveaux membres concernés)
 
 replace commentaire = commentaire + "FP2 non renseigné; " if missing(FP2) & FP1 == 1 & nouveau == 1
 export_err `id' FP1 FP2 commentaire if missing(FP2) & FP1 == 1 & nouveau == 1, fichier(Err_FP2_NA)
@@ -123,12 +138,18 @@ count if !inrange(FP2, 1, 16) & !missing(FP2)
 *==============================================================================*
 
 ** 1. Valeurs manquantes
-count if missing(FP2_Aut) & inlist(FP2, 13, 16)
+count if trim(FP2_Aut) == "" & inlist(FP2, 13, 16)
 // RAS
 
 ** 2. Vérification des sauts
-count if !missing(FP2_Aut) & !inlist(FP2, 13, 16)
+count if trim(FP2_Aut) != "" & !inlist(FP2, 13, 16)
 // RAS
+
+** 4. Cohérence (NOUVEAU) : la précision décrit le métier et non la forme d'apprentissage
+count if inlist(FP2, 13, 16) & trim(FP2_Aut) != ""
+// 5 individus : COIFFURE (2), MACONNERIE, MACON, PLOMBERIE. Il s'agit du métier
+// appris (déjà saisi en FP3/FP3_Aut) ; la forme d'apprentissage reste inconnue.
+// Pour information, pas de correction (consigne à rappeler aux agents).
 
 
 *==============================================================================*
@@ -157,24 +178,26 @@ count if !inrange(FP3, 0, 730) & !missing(FP3)
 *==============================================================================*
 
 ** 1. Valeurs manquantes
-count if missing(FP3_Aut) & FP3 == 0
+count if trim(FP3_Aut) == "" & FP3 == 0
 // RAS
 
 ** 2. Vérification des sauts
-count if !missing(FP3_Aut) & FP3 != 0
+count if trim(FP3_Aut) != "" & FP3 != 0
 // RAS
 
 ** 4. Cohérence : "Autre filière" alors que la filière existe dans la nomenclature
-// 435 individus en "Autre filière". La plupart sont des métiers artisanaux absents
-// de la nomenclature (couture 113, coiffure 41, menuiserie 20, maçonnerie 17...)
-// et restent en "Autre". 23 réponses correspondent exactement à un libellé existant.
+count if FP3 == 0
+// 7 individus en "Autre filière" : COIFFURE (2), PLOMBERIE (2), MACONNERIE,
+// SOUDURE, TRAVAUX CHAMPETRE. Aucun de ces métiers n'existe dans la nomenclature
+// du T2 : ils restent en "Autre". A signaler pour la mise à jour de la nomenclature.
 
 cap drop FP3_Aut_maj
 gen FP3_Aut_maj = ustrupper(ustrtrim(FP3_Aut))
 
+* Dictionnaire de recodage établi au T3 (libellés identiques à la nomenclature)
 count if FP3 == 0 & inlist(FP3_Aut_maj, "MECANIQUE", "MÉCANIQUE", "MECANIQUE AUTO", "MÉCANIQUE AUTO", "COMMERCE", "ELECTRONIQUE", "ÉLECTRONIQUE")
 count if FP3 == 0 & inlist(FP3_Aut_maj, "PEINTURE", "ELEVAGE", "ÉLEVAGE", "RESSOURCES HUMAINES ET COMMUNICATION")
-// 19 + 3 = 22 individus à recoder (+1 "AUTRE FILIERE" qui reste en 0)
+// RAS au T2 (22 cas au T3)
 
 *--- Correction : recodage dans la nomenclature
 replace FP3 = 500 if FP3 == 0 & inlist(FP3_Aut_maj, "MECANIQUE", "MÉCANIQUE")
@@ -194,8 +217,8 @@ drop FP3_Aut_maj
 *==============================================================================*
 *  FP4 : durée de la formation   -   FP4A : unité (1 Mois, 2 Année)
 *  Champ : FP1 == 1 & nouveau membre
-*  Règles du questionnaire : saisir 9 si la durée dépasse 9 ans ;
-*                            saisir en années au-delà de 12 mois
+*  Règles du questionnaire : saisir 9 si la durée dépasse 9 ans (W1) ;
+*                            saisir en années au-delà de 12 mois (V2)
 *==============================================================================*
 
 ** 1. Valeurs manquantes
@@ -220,31 +243,29 @@ count if !inlist(FP4A, 1, 2) & !missing(FP4A)
 // RAS
 
 count if FP4 <= 0 & !missing(FP4)
-// 3 individus avec une durée nulle (exportés, pas corrigés)
+// RAS (durée nulle)
 
 replace commentaire = commentaire + "Durée de formation nulle; " if FP4 <= 0 & !missing(FP4)
 export_err `id' FP1 FP3 FP3_Aut FP4 FP4A FP6 AgeAnnee commentaire if FP4 <= 0 & !missing(FP4), fichier(Err_FP4_nulle)
 
 count if FP4 >= 10 & FP4A == 2 & !missing(FP4)
-// 4 individus avec 10 ans ou plus (dont une saisie de 2002 ans) alors que
-// le questionnaire demande de saisir 9 au-delà de 9 ans
+// RAS (10 ans ou plus alors que le questionnaire demande de saisir 9)
 
 count if FP4 > 12 & FP4A == 1 & !missing(FP4)
-// RAS
+// RAS (plus de 12 mois)
 
 count if FP4 == 12 & FP4A == 1
-// 2 individus avec 12 mois
+// RAS (12 mois)
 
-*--- Correction :
+*--- Correction (AMELIORATION : un indicateur évite d'enchaîner les recodages)
 replace FP4 = 9 if FP4 >= 10 & FP4A == 2 & !missing(FP4)
 
-// 12 mois = 1 an
-replace FP4A = 2 if FP4 == 12 & FP4A == 1
-replace FP4  = 1 if FP4 == 12 & FP4A == 2
-
-// Durée en mois > 12 : conversion en années (aucun cas au T3, conservé pour les autres trimestres)
-replace FP4  = min(9, round(FP4 / 12)) if FP4 > 12 & FP4A == 1 & !missing(FP4)
-replace FP4A = 2 if FP4 > 0 & FP4 <= 9 & FP4A == 1 & FP4 != . & FP4 < 1
+cap drop conv_mois
+gen conv_mois = (FP4 >= 12 & FP4A == 1 & !missing(FP4))
+// 12 mois = 1 an ; au-delà de 12 mois, conversion en années (plafonnée à 9)
+replace FP4  = min(9, max(1, round(FP4 / 12))) if conv_mois == 1
+replace FP4A = 2                                if conv_mois == 1
+drop conv_mois
 
 ** 4. Cohérence : durée de formation et âge
 // La durée de formation ne doit pas dépasser l'âge moins 5 ans
@@ -252,7 +273,7 @@ cap drop duree_an
 gen duree_an = cond(FP4A == 2, FP4, FP4 / 12) if !missing(FP4, FP4A)
 
 count if duree_an > AgeAnnee - 5 & !missing(duree_an, AgeAnnee)
-// 7 individus (exportés, pas corrigés)
+// RAS
 
 replace commentaire = commentaire + "Durée de formation incompatible avec l'âge; " if duree_an > AgeAnnee - 5 & !missing(duree_an, AgeAnnee)
 export_err `id' FP1 FP3 FP3_Aut FP4 FP4A FP6 AgeAnnee commentaire if duree_an > AgeAnnee - 5 & !missing(duree_an, AgeAnnee), fichier(Err_FP4_age)
@@ -301,6 +322,13 @@ count if !missing(FP6) & FP1 != 1
 ** 3. Valeurs permises
 count if !inrange(FP6, 1, 3) & !missing(FP6)
 // RAS
+// Répartition : 2 080 achevées, 501 en cours, 220 inachevées
+
+** 4. Vraisemblance (NOUVEAU) : formation en cours à 60 ans ou plus
+count if FP6 == 2 & AgeAnnee >= 60 & !missing(AgeAnnee)
+// 3 individus : exportés pour vérification, pas corrigés
+
+export_err `id' FP1 FP2 FP3 FP6 AgeAnnee if FP6 == 2 & AgeAnnee >= 60 & !missing(AgeAnnee), fichier(Err_FP6_vraisemblance)
 
 
 *==============================================================================*
@@ -321,13 +349,15 @@ count if !missing(FP7) & (FP1 != 1 | nouveau != 1)
 
 ** 3. Valeurs permises
 count if !inrange(FP7, 1, 3) & !missing(FP7)
-// RAS
+// RAS (les 17 nouveaux membres en présentiel)
 
 
 ********************* SAUVEGARDE DE LA BASE DE DONNEES APUREE ******************
 
-drop nouveau commentaire
+drop nouveau commentaire nb_FP1 section_vide
 drop HH01 HH2 HH2A HH4 HH8 HH12 HH13 rghab rgmen hh V1interviewkey
 drop AgeAnnee Statut_Res M6_A
+
+cap program drop export_err
 
 save "$standard_menage\QM_S3_formation_professionnelle.dta", replace

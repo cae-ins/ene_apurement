@@ -24,7 +24,7 @@ merge 1:1 interview__key membres__id  using "$datain_standard\INDIV_S1_autres_fo
 drop if _merge!=3
 cap drop _merge
 
-merge 1:1 interview__key membres__id  using "$datain_standard\INDIV_S3_emploi_principal.dta", keepus(EN_EMP)
+merge 1:1 interview__key membres__id  using "$datain_standard\INDIV_S3_emploi_principal.dta", keepus(EN_EMP EP3 EP6a EP1a)
 
 drop if _merge!=3
 cap drop _merge
@@ -82,6 +82,10 @@ if r(N)>0 {
 export excel interview__key HH13 R1  using "$folderpath/document/WKI7_Aut_Incoherants" if missing(R1) & (EN_EMP == 1 & inlist(WKI3,1,2) & (M4Confirm>=15 & !inlist(M4Confirm,.,.a)) & inlist(membre_id_v1_IND, "", "##N/A##")), firstrow(variables) replace
 }
 
+*** pour les type d'emploi choisi en EP1a , o impute ceci 
+
+replace R1=2 if missing(R1) & (EN_EMP == 1 & inlist(WKI3,1,2) & (M4Confirm>=15 & !inlist(M4Confirm,.,.a)) & inlist(membre_id_v1_IND, "", "##N/A##"))
+
 
 *Etape2: Cohérence des sauts: Est ce que ceux qui ont repondu devaient repondre? 
 count if !missing(R1) & (EN_EMP == 0 | !inlist(WKI3,1,2) | (M4Confirm<15 & !inlist(M4Confirm,.,.a)) | (!inlist(membre_id_v1_IND, "", "##N/A##")))
@@ -101,6 +105,9 @@ quietly count if missing(R2) & (EN_EMP == 1 & inlist(WKI3,1,2) & (M4Confirm>=15 
 if r(N)>0 {
 export excel interview__key HH13 R2  using "$folderpath/document/R2_Manquants" if missing(R2) & (EN_EMP == 1 & inlist(WKI3,1,2) & (M4Confirm>=15 & !inlist(M4Confirm,.,.a)) & inlist(membre_id_v1_IND, "", "##N/A##")), firstrow(variables) replace
 }
+
+* Correction T2 2026 : R2 manquant imputé à « Non »
+replace R2=2 if missing(R2) & (EN_EMP == 1 & inlist(WKI3,1,2) & (M4Confirm>=15 & !inlist(M4Confirm,.,.a)) & inlist(membre_id_v1_IND, "", "##N/A##"))
 
 *Etape2: Cohérence des sauts: Est ce que ceux qui ont repondu devaient repondre? 
 count if !missing(R2) & (EN_EMP == 0 | !inlist(WKI3,1,2) | (M4Confirm<15 & !inlist(M4Confirm,.,.a)) | (!inlist(membre_id_v1_IND, "", "##N/A##")))
@@ -198,4 +205,4 @@ count if missing(R4_Aut) & R4__19 == 1
 
 drop HH13 M4Confirm EN_EMP membre_id_v1_IND WKI3
 
-save "$standard_individu\INDIV_S9_recherche_emploi.dta", replace
+save "$standard_individu\INDIV_S9_recherche_emploi.dta", replace

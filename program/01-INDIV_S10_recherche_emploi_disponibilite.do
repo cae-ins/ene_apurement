@@ -283,6 +283,8 @@ replace SRH7 = . if !missing(SRH7) & SRH2A==1
 * 
 * br SRH2 SRH7 if !missing(SRH7) & SRH2==1
 
+** Puisse que personne de ceux ayant repondu a SRH2A==1 n'ont choisi SRH7==18 alors on vide SRH7A
+replace SRH7=. if !missing(SRH7) & SRH2A==1 & SRH7!=18
 
 *Etape3: Est ce que les reponses données sont celles qu'on attendait? 
 count if !missing(SRH7) & !inrange(SRH7,1,27)
@@ -299,7 +301,7 @@ export excel interview__key HH13 SRH7_Aut using "$folderpath/document/SRH7_Aut_M
 }
 */
 *Etape2: Coherence des sauts: Est ce que ceux qui ont repondu devaient repondre? 
-count if !missing(SRH7_Aut) &  SRH7 != 24 & SRH7!= 27
+count if (SRH7_Aut)!="" &  SRH7 != 24 & SRH7!= 27
 
 *Etape3: Est ce que les reponses données sont celles qu'on attendait? 
 
@@ -526,6 +528,7 @@ export excel interview__key HH13 SRH13  using "$folderpath/document/SRH13_Manqua
 ***Correction: RAS : La correction necessite de revenir aux agents
 
 
+**# Bookmark #1
 *Etape2: Coherence des sauts: Est ce que ceux qui ont repondu devaient repondre? 
 count if !missing(SRH13) & !(EN_EMP == 0 & M4Confirm>=15) & !inlist(M4Confirm,.,.a)
 
@@ -551,4 +554,4 @@ count if !missing(SRH13_Aut) &  SRH13 != 8
 drop HH2 HH3 HH4 HH6 HH8B HH12 HH13 EN_EMP M4Confirm  rgmen  EP1a  hhb HH14a
 
 
-save "$standard_individu\INDIV_S10_recherche_emploi_disponibilite.dta", replace
+save "$standard_individu\INDIV_S10_recherche_emploi_disponibilite.dta", replace

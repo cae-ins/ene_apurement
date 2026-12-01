@@ -34,7 +34,7 @@ gen commentaire =""
 count if missing(DIF1A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
  
 
-replace commentaire="Il y a 6 individus qui n'ont pas repondus à la question DIF1A" if missing(DIF1A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
+replace commentaire="Il y a 48 individus qui n'ont pas repondus à la question DIF1A" if missing(DIF1A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
 
 *Exportation des agents concernés par les manquants 
 quietly count if missing(DIF1A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
@@ -56,9 +56,9 @@ count if !inlist(DIF1A,1,2,3,4,9997,9998) & !missing(DIF1A)
 
 *1. Valeurs manquantes
 count if missing(DIF2A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
-//6 individus n'ont pas repondus 
+//48 individus n'ont pas repondus 
 
-replace commentaire="Il y a 6 individus qui n'ont pas repondus à la question DIF2A" if missing(DIF2A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
+replace commentaire="Il y a 48 individus qui n'ont pas repondus à la question DIF2A" if missing(DIF2A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
 
 *Exportation des agents concernés par les manquants 
 quietly count if missing(DIF2A) & AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##"
@@ -82,9 +82,9 @@ count if !inlist(DIF2A,1,2,3,4,9997,9998) & !missing(DIF2A)
 egen nb_pas_manquant_DIF3 = rownonmiss(DIF3__1-DIF3__9)
 gen valeure_manquante1 = (nb_pas_manquant_DIF3 == 0)
 count if valeure_manquante1 ==1 & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
-*6 individus n'ont pas repondus 
+*48 individus n'ont pas repondus 
 
-replace commentaire="Il y a 6 individus qui n'ont pas repondus à la question DIF3" if valeure_manquante1 ==1 & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
+replace commentaire="Il y a 48 individus qui n'ont pas repondus à la question DIF3" if valeure_manquante1 ==1 & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
 
 *Exportation des agents concernés par les manquants 
 quietly count if valeure_manquante1 ==1 & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
@@ -120,9 +120,9 @@ count if !missing(DIF3_Aut) & DIF3__9 !=1
 
 *1. Valeurs manquantes
 count if missing(DIF3B) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
-//6 individus n'ont pas repondus 
+//48 individus n'ont pas repondus 
 
-replace commentaire="Il y a 6 individus qui n'ont pas repondus à la question DIF3B" if missing(DIF3B) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
+replace commentaire="Il y a 48 individus qui n'ont pas repondus à la question DIF3B" if missing(DIF3B) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
 
 *Exportation des agents concernés par les manquants 
 quietly count if missing(DIF3B) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
@@ -144,9 +144,9 @@ count if !inlist(DIF3B,1,2,3,4,9997,9998) & !missing(DIF3B)
 
 *1. Valeurs manquantes
 count if missing(DIF3D) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
-//6 individus n'ont pas repondus
+//48 individus n'ont pas repondus
 
-replace commentaire="Il y a 6 individus qui n'ont pas repondus à la question DIF3D" if missing(DIF3D) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
+replace commentaire="Il y a 48 individus qui n'ont pas repondus à la question DIF3D" if missing(DIF3D) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
 
 *Exportation des agents concernés par les manquants 
 quietly count if missing(DIF3D) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
@@ -168,9 +168,9 @@ count if !inlist(DIF3D,1,2,3,4,9997,9998) & !missing(DIF3D)
 
 *1. Valeurs manquantes
 count if missing(DIF5) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
-//6 individus n'ont pas repondus
+//48 individus n'ont pas repondus
 
-replace commentaire="Il y a 6 individus qui n'ont pas repondus à la question DIF5" if missing(DIF5) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
+replace commentaire="Il y a 48 individus qui n'ont pas repondus à la question DIF5" if missing(DIF5) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")
 
 *Exportation des agents concernés par les manquants 
 quietly count if missing(DIF5) & (AgeAnnee>=5 & !missing(AgeAnnee) & Statut_Res==1 & membre_id_v1=="##N/A##")

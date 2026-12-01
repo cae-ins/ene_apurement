@@ -9,30 +9,41 @@
 * doivent être présents dans $codification
 * (= $document/codification, sous-dossier dédié
 * pour ne pas les mélanger aux exports d'erreurs).
-* Noms attendus :
-*   codification_emploi_principal_T3_2026_v3.xlsx
-*   codification_emploi_secondaire_T3_2026.xlsx
-*   codification_autre_emploi_T3_2026.xlsx
-*   (Codification_V1_V2_V3_08112026.rar, ENEM-Suite ;
-*    en-têtes en noms de variables, une feuille nommée)
-*   codification_emploi_principal_T3_2026__ciap_activite_principale_final.xlsx
-*   codification_emploi_secondaire_T3_2026__ciap_activite_secondaire_final.xlsx
-*   codification_autre_emploi_T3_2026__ciap_pluriactivite_final.xlsx
-*   (CIAP T3 2026, feuille Sheet1 ; colonnes « Code activité » / « Code »)
-*   referentiel_citp_codes.xlsx
+* Classeurs attendus : voir la table par trimestre ci-dessous.
+* Un nom vide signifie « pas de classeur ce trimestre » : les variables
+* correspondantes sont alors créées vides (ex. emploi secondaire au T2 2026).
 *================================================
 
-foreach fichier in ///
-    "codification_emploi_principal_T3_2026_v3.xlsx" ///
-    "codification_emploi_secondaire_T3_2026.xlsx" ///
-    "codification_autre_emploi_T3_2026.xlsx" ///
-    "codification_emploi_principal_T3_2026__ciap_activite_principale_final.xlsx" ///
-    "codification_emploi_secondaire_T3_2026__ciap_activite_secondaire_final.xlsx" ///
-    "codification_autre_emploi_T3_2026__ciap_pluriactivite_final.xlsx" ///
-    "referentiel_citp_codes.xlsx" {
-    capture confirm file "$codification\\`fichier'"
+if "$ene_quarter" == "T2_2026" {
+    * Codification T2 2026.rar (ENEM-Suite) ; pas de classeur emploi secondaire
+    local citp_principal  "codification_emploi_principal_T2_2026.xlsx"
+    local citp_secondaire ""
+    local citp_pluri      "codification_autre_emploi_T2_2026.xlsx"
+    * CIAP T2 2026 : proposition automatique retenue telle quelle (suffixe _auto)
+    local ciap_principal  "codification_emploi_principal_T2_2026__ciap_activite_principale_auto.xlsx"
+    local ciap_secondaire ""
+    local ciap_pluri      "codification_autre_emploi_T2_2026__ciap_pluriactivite_auto.xlsx"
+}
+else if "$ene_quarter" == "T3_2026" {
+    * Codification_V1_V2_V3_08112026.rar (ENEM-Suite) et CIAP T3 2026 (_final)
+    local citp_principal  "codification_emploi_principal_T3_2026_v3.xlsx"
+    local citp_secondaire "codification_emploi_secondaire_T3_2026.xlsx"
+    local citp_pluri      "codification_autre_emploi_T3_2026.xlsx"
+    local ciap_principal  "codification_emploi_principal_T3_2026__ciap_activite_principale_final.xlsx"
+    local ciap_secondaire "codification_emploi_secondaire_T3_2026__ciap_activite_secondaire_final.xlsx"
+    local ciap_pluri      "codification_autre_emploi_T3_2026__ciap_pluriactivite_final.xlsx"
+}
+else {
+    display as error "00-codification_brute.do : pas de classeurs déclarés pour $ene_quarter"
+    exit 198
+}
+
+foreach fichier in "`citp_principal'" "`citp_secondaire'" "`citp_pluri'" ///
+    "`ciap_principal'" "`ciap_secondaire'" "`ciap_pluri'" "referentiel_citp_codes.xlsx" {
+    if "`fichier'" == "" continue
+    capture confirm file "$codification/`fichier'"
     if _rc {
-        display as error "Fichier de codification absent: $codification\`fichier'"
+        display as error "Fichier de codification absent: $codification/`fichier'"
         exit 601
     }
 }
@@ -51,7 +62,7 @@ end
 * ---- 1. Emploi principal : code_citp_emp_principal ----
 
 preserve
-    import excel "$codification\codification_emploi_principal_T3_2026_v3.xlsx", ///
+    import excel "$codification/`citp_principal'", ///
         sheet("Emploi_principal") firstrow clear
 
     destring membres__id, replace force
@@ -72,30 +83,38 @@ cap drop _merge
 
 * ---- 2. Emploi secondaire : code_citp_emp_secondaire ----
 
-preserve
-    import excel "$codification\codification_emploi_secondaire_T3_2026.xlsx", ///
-        sheet("Emploi_secondaire") firstrow clear
-
-    destring membres__id, replace force
-    drop if missing(interview__key)
-    keep interview__key membres__id code_citp_emp_secondaire
-    isid interview__key membres__id
-
-    save "$datatemp\codif_emploi_secondaire.dta", replace
-restore
-
 cap drop code_citp_emp_secondaire
-cap drop _merge
-merge 1:1 interview__key membres__id using "$datatemp\codif_emploi_secondaire.dta", ///
-    keepus(code_citp_emp_secondaire)
-report_codif_merge "CITP emploi secondaire"
-drop if _merge == 2
-cap drop _merge
+if "`citp_secondaire'" == "" {
+    display as text "CITP emploi secondaire : pas de classeur pour $ene_quarter, variable créée vide."
+    gen code_citp_emp_secondaire = ""
+}
+else {
+
+    preserve
+        import excel "$codification/`citp_secondaire'", ///
+            sheet("Emploi_secondaire") firstrow clear
+
+        destring membres__id, replace force
+        drop if missing(interview__key)
+        keep interview__key membres__id code_citp_emp_secondaire
+        isid interview__key membres__id
+
+        save "$datatemp\codif_emploi_secondaire.dta", replace
+    restore
+
+    cap drop code_citp_emp_secondaire
+    cap drop _merge
+    merge 1:1 interview__key membres__id using "$datatemp\codif_emploi_secondaire.dta", ///
+        keepus(code_citp_emp_secondaire)
+    report_codif_merge "CITP emploi secondaire"
+    drop if _merge == 2
+    cap drop _merge
+}
 
 * ---- 3. Pluriactivité : code_citp_autre_emploi → reshape wide ----
 
 preserve
-    import excel "$codification\codification_autre_emploi_T3_2026.xlsx", ///
+    import excel "$codification/`citp_pluri'", ///
         sheet("Autre_emploi") firstrow clear
 
     destring membres__id r_activite_s__id, replace force
@@ -123,27 +142,34 @@ drop if _merge == 2
 cap drop _merge
 
 * ---- 4. CIAP emploi secondaire ----
-preserve
-    import excel "$codification\codification_emploi_secondaire_T3_2026__ciap_activite_secondaire_final.xlsx", ///
-        sheet("Sheet1") firstrow clear
-    cap rename Codeactivité CodeCIAPactivite_sec
-    cap rename CodeactivitÃ© CodeCIAPactivite_sec
-    keep interview__key membres__id CodeCIAPactivite_sec
-    destring membres__id, replace force
-    drop if missing(interview__key)
-    isid interview__key membres__id
-    save "$datatemp\codif_ciap_secondaire.dta", replace
-restore
 cap drop CodeCIAPactivite_sec
-cap drop _merge
-merge 1:1 interview__key membres__id using "$datatemp\codif_ciap_secondaire.dta", keepus(CodeCIAPactivite_sec)
-report_codif_merge "CIAP emploi secondaire"
-drop if _merge == 2
-cap drop _merge
+if "`ciap_secondaire'" == "" {
+    display as text "CIAP emploi secondaire : pas de classeur pour $ene_quarter, variable créée vide."
+    gen CodeCIAPactivite_sec = ""
+}
+else {
+    preserve
+        import excel "$codification/`ciap_secondaire'", ///
+            sheet("Sheet1") firstrow clear
+        cap rename Codeactivité CodeCIAPactivite_sec
+        cap rename CodeactivitÃ© CodeCIAPactivite_sec
+        keep interview__key membres__id CodeCIAPactivite_sec
+        destring membres__id, replace force
+        drop if missing(interview__key)
+        isid interview__key membres__id
+        save "$datatemp\codif_ciap_secondaire.dta", replace
+    restore
+    cap drop CodeCIAPactivite_sec
+    cap drop _merge
+    merge 1:1 interview__key membres__id using "$datatemp\codif_ciap_secondaire.dta", keepus(CodeCIAPactivite_sec)
+    report_codif_merge "CIAP emploi secondaire"
+    drop if _merge == 2
+    cap drop _merge
+}
 
 * ---- 5. CIAP pluriactivite ----
 preserve
-    import excel "$codification\codification_autre_emploi_T3_2026__ciap_pluriactivite_final.xlsx", ///
+    import excel "$codification/`ciap_pluri'", ///
         sheet("Sheet1") firstrow clear
     cap rename Code CodeCIAPactivite_pluri
     keep interview__key membres__id r_activite_s__id CodeCIAPactivite_pluri
@@ -162,7 +188,7 @@ cap drop _merge
 
 * ---- 6. CIAP emploi principal ----
 preserve
-    import excel "$codification\codification_emploi_principal_T3_2026__ciap_activite_principale_final.xlsx", ///
+    import excel "$codification/`ciap_principal'", ///
         sheet("Sheet1") firstrow clear
     cap rename Codeactivité CodeCIAPactivité
     cap rename CodeactivitÃ© CodeCIAPactivité

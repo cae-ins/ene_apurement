@@ -846,9 +846,9 @@ export excel interview__key HH13 M4Confirm EN_EMP EP3 using "$folderpath/documen
 * 
 * br EP1a EP1b EP3 if missing(EP3) & EN_EMP==1 & M4Confirm >=15 & !inlist(M4Confirm,.,.a) 
 
-replace EP2j = 3 if missing(EP3) & EN_EMP==1 & M4Confirm >=15 & !inlist(M4Confirm,.,.a) & EP1b == "fabrication et vente d'atieke"
+replace EP2j = 3 if missing(EP3) & EN_EMP==1 & M4Confirm >=15 & !inlist(M4Confirm,.,.a) & inlist(EP1a,"PRODUCTRICE DE YAOURT", "COUTURIERE")
 
-replace EP2j = 1 if missing(EP3) & EN_EMP==1 & M4Confirm >=15 & !inlist(M4Confirm,.,.a) & EP1b == "EDUCATION DES ENFANTS"
+replace EP2j = 1 if missing(EP3) & EN_EMP==1 & M4Confirm >=15 & !inlist(M4Confirm,.,.a) & EP1a == "PROFESSEUR"
 
 replace EP3 = 10 if missing(EP3) & EN_EMP==1 & M4Confirm >=15 & !inlist(M4Confirm,.,.a) & (EP1a =="##N/A##")
 
@@ -923,7 +923,7 @@ replace EP3_Aut = "" if !inlist(EP3,.,.a,10)
 //1) 
 
 count if missing(EP3_Aut) & EP3==10 //RAS
-
+*br EP3 EP3_Aut  if missing(EP3_Aut) & EP3==10
 
 // 2) 
 
@@ -1015,8 +1015,8 @@ export excel interview__key HH13 M4Confirm EN_EMP EP5 using "$folderpath/documen
 * br EP1a EP1b EP3 EP5 if EP5==.a
 replace EP5 = 2 if regexm(EP1a,"JE SUIS INDEPANDANT") | regexm(EP1a,"CULTIVATEUR DE MAIS") | regexm(EP1a,"agriculteur de cacao") | regexm(EP1a,"VENDEUR DE PAGNE")
 
-replace EP5 = 1 if regexm(EP1a,"VIGILE") | regexm(EP1a,"INFIRMIER") 
-*/
+replace EP5 = 2 if regexm(EP1a,"PRODUCTRICE DE YAOURT") | regexm(EP1a,"COUTURIERE") 
+replace EP5 = 1 if regexm(EP1a, "PROFESSEUR") & EP1b=="##N/A##"
 
 
 
@@ -1054,7 +1054,7 @@ count if EP5a <=0 // le nombre de personne ne peut pas etre inferieure ou égale
 replace EP5a = 1 if EP5a <=0 // On remplace par 1 le nombre de personne égal à 0.
 
 //4)
-
+/*
 count if EP5a  > 100 & !inlist(EP5a,.,.a,9998) // 15 valeurs sont bien trop grandes : plus de 100 employers dans l'entreprises
 
 *proposition de correction par la médiane croisant Métier (CITP) et Secteur (Branche)
@@ -1109,23 +1109,21 @@ forvalues i = 1/12 {
     * Si des individus correspondent à cette condition, exporter leurs données
     if r(N) > 0 {
         export excel interview__key HH13 EP6__`i' using "$folderpath/document/EP6__`i'.xlsx" if missing(EP6__`i') & EN_EMP == 1 & M4Confirm >= 15 & !inlist(M4Confirm,.,.a), firstrow(variables) replace
-        display "Exportation terminée pour EP6__`i avec " r(N) " individus"
+        display "Exportation terminée pour EP6__"`i' " avec "  r(N) " individus"
     }
     else {
-        display "Pas de résultats pour EP6__`i"
+        display "Pas de résultats pour EP6__"`i'
     }
-} // 10 individus concernés
+} // 14 individus concernés
 
 *proposition de correction 
 * 
 * br EP1a EP1b EP6__* if  inlist(EP6__1,.a)
 
-/*
-replace EP6__2 = 1 if EP1b == "JE SUIS UN AGENT COMMERCIAL INDEPANDANT"
-replace EP6__1 = 1 if EP1a == "VIGILE"
-replace EP6__1 = 1 if EP1a == "INFIRMIER"
-replace EP6__8 = 1 if EP1a == "CULTIVATRICE  VIVRIERES"
-*/
+
+replace EP6__8 = 1 if EP1a == "PRODUCTRICE DE YAOURT" & interview__key == "29-09-17-93"
+replace EP6__8 = 1 if EP1a == "COUTURIERE" & interview__key == "39-69-95-25"
+replace EP6__1 = 1 if EP1a == "PROFESSEUR" & interview__key == "99-27-77-66"
 
 
 
@@ -1143,10 +1141,10 @@ forvalues i = 1/12 {
 
     if r(N) > 0 {
         export excel interview__key HH13 EP6__`i' using "$folderpath/document/EP6__`i'_saut.xlsx" if !missing(EP6__`i') & !(EN_EMP == 1 & M4Confirm >= 15 & !inlist(M4Confirm,.,.a)), firstrow(variables) replace
-        display "Exportation terminée pour EP6__`i avec " r(N) " individus"
+        display "Exportation terminée pour EP6__"`i' " avec " r(N) " individus"
     }
     else {
-        display "Pas de résultats pour EP6__`i"
+        display "Pas de résultats pour EP6__"`i'
     }
 }
 
@@ -1160,7 +1158,6 @@ replace EP6__`i' =. if !missing(EP6__`i') & !(EN_EMP == 1 & M4Confirm >= 15 & !i
 }
 */
 
-//ICICICICICI
 
 
 //3)
@@ -1191,7 +1188,7 @@ replace EP6__8 = 1 if EP6__1_ == 1 & !inlist(EP3,.,.a,1,8,9,10) & EN_EMP == 1 & 
 
 drop EP6__1_
 
-*
+*/
  
 count if EP3 == 1 & EP6__1 == 0 // 166 déclare etre salarié sans recevoir de salaire.
 * 
@@ -1205,10 +1202,28 @@ export excel interview__key HH13 EP3 EP6__1 using "$folderpath/document/EP6__1_E
 }
 
 *
-/*
+
 *proposition de correction 
 * 
 * br EP1a EP1b EP3 EP6__1 if EP3 == 1 & EP6__1 == 0
+
+replace EP6__1 = 1 if EP3==1 & EP6__1==0 & EP1a == "AGENT D ENROLEMENT CMU"
+replace EP6__8 = 0 if EP3==1 & EP6__1==1 & EP1a == "AGENT D ENROLEMENT CMU"
+replace EP6a = 1 if EP3==1 & EP6__1==1 & EP1a == "AGENT D ENROLEMENT CMU"
+
+replace EP6__8 = 1 if EP3==1 & EP6__1==0 & EP6__11==1 & inlist(EP1a, "CHAUFFEUR DE MASSA")
+replace EP6__11 = 0 if EP3==1 & EP6__1==0 & EP6__11==1 & inlist(EP1a, "CHAUFFEUR DE MASSA")
+replace EP6a = 8 if EP3==1 & EP6__1==0 & EP6__11==0 & inlist(EP1a, "CHAUFFEUR DE MASSA")
+
+replace EP6__1 = 1 if EP3==1 & EP6__1==0 & EP6__12==1 & inlist(EP1a, "AIDE SOIGNANT")
+replace EP6__12 = 0 if EP3==1 & EP6__1==1 & EP6__12==1 & inlist(EP1a, "AIDE SOIGNANT")
+replace EP6a = 1 if EP3==1 & EP6__1==1 & EP6__12==0 & inlist(EP1a, "AIDE SOIGNANT")
+
+replace EP6__1 = 1 if EP3==1 & EP6__1==0 & EP6__8==1 & inlist(EP1a, "AIDE MACON")
+replace EP6__8 = 0 if EP3==1 & EP6__1==1 & EP6__8==1 & inlist(EP1a, "AIDE MACON")
+replace EP6a = 1 if EP3==1 & EP6__1==1 & EP6__8==0 & inlist(EP1a, "AIDE MACON")
+
+
 
 count if !inlist(EP3,.,.a,5,6,10) & EP6__10 == 1 // aucun individu qui declare ne pas etre payé alors qu'il n'est pas un travailleur familiale. 
 
@@ -1310,7 +1325,7 @@ merge m:1 interview__key using "$brute_menage_work", keepusing(annee HH13)
 keep if _merge == 3
 cap drop _merge
 
-merge m:1 interview__key membres__id using "$datain_brute\membres.dta", keepus(EP6__10 EP6__7 EP1a EP1b EP3 EP6a EP6__9)
+merge m:1 interview__key membres__id using "$datain_brute\membres.dta", keepus(EP6__10 EP6__7 EP1a EP1b EP3 EP6a EP6__9 EP11 code_citp_emp_principal branche1) // EP11, CITP et branche : médiane de EP8 par métier et secteur
 
 keep if _merge == 3
 cap drop _merge
@@ -1518,6 +1533,7 @@ replace EP8 = 6000 if EP8_1== "SIX MILLE"
 replace EP8 = 40000 if EP8_1== "QUARANTE MILLES"
 replace EP8 = 1000000 if EP8_1== "UN MILLION"
 replace EP8 = 60000 if EP8_1== "SOIXANTE MILLE"
+replace EP8 = 105000 if EP8_1== "CENT CINQ MILLE" // T2 2026
 
 
 
@@ -1526,15 +1542,19 @@ count if inrange(EP8,500,999) & !inlist(EP8,.,.a) // pour les valeurs entre 500 
 * 
 * br EP7 EP8 EP8_1 EP3  if inrange(EP8,500,999) & !inlist(EP8,.,.a) // les valeurs en chiffre sont en phase avec la valeur en lettre.
 
-*replace EP8 = 500000 if EP8_1== "CINQ CENT MILLE FRANCS"
+replace EP8 = 5000 if EP8_1== "CINQ MILLE FRANC"
 
-/*cap drop med_EP8
-egen med_EP8 = median(EP8) if EP8!=99999998 & EP8!= 99999999 & EP7==8 & EP3==3 // nous corrigeons la valeur zero en y imputant la medianne des individus avec qui ont les memes caractéristiques professionnelles
-
-cap drop med_EP8
-
-replace EP8 = 150000 if EP8==0 // nous corrigeons la valeur zero en y imputant la medianne des individus avec qui ont les memes caractéristiques professionnelles*/
-
+* Correction : salaire nul imputé par la médiane croisant statut (EP3), secteur institutionnel (EP11),
+* métier (CITP) et secteur d'activité (branche), avec replis successifs. Les codes 99999998/99999999
+* et les zéros sont exclus du calcul de la médiane.
+cap drop med_EP8 med_EP8_large med_EP8_statut
+egen med_EP8        = median(cond(EP8 > 0 & EP8 < 99999998, EP8, .)), by(EP3 EP11 code_citp_emp_principal branche1)
+egen med_EP8_large  = median(cond(EP8 > 0 & EP8 < 99999998, EP8, .)), by(EP3 EP11 branche1)
+egen med_EP8_statut = median(cond(EP8 > 0 & EP8 < 99999998, EP8, .)), by(EP3)
+replace EP8 = med_EP8        if EP8==0 & !missing(med_EP8)
+replace EP8 = med_EP8_large  if EP8==0 & !missing(med_EP8_large)
+replace EP8 = med_EP8_statut if EP8==0 & !missing(med_EP8_statut)
+cap drop med_EP8 med_EP8_large med_EP8_statut
 
 //4)
 
@@ -1626,7 +1646,7 @@ replace EP9 =.  if !missing(EP9) & !(EP8==99999998 |EP8==99999999 | EP8a==999999
 
 ********On revient à la base de données individus********
 
-drop annee HH13 EP1a EP1b EP3 EP7 EP6__7 EP6__9 EP6__10 EP6a
+drop annee HH13 EP1a EP1b EP3 EP7 EP6__7 EP6__9 EP6__10 EP6a EP11 code_citp_emp_principal branche1
 cap drop med_EP8_5 med_EP8_6 med_EP8_2
 
 
@@ -1787,7 +1807,7 @@ export excel interview__key HH13 EP11 using "$folderpath/document/EP11.xlsx" if 
 * 
 * br EP1a EP1b EP3 EP11 if missing(EP11) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15
 
-replace EP11 = 3 if inlist(EP1a,"Vendeur de l'atieke","commerçante", "EDUCATEUR") &  missing(EP11) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15
+replace EP11 = 3 if inlist(EP1a,"PRODUCTRICE DE YAOURT","COUTURIERE", "PROFESSEUR") &  missing(EP11) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15
 
 
 
@@ -1943,13 +1963,16 @@ count if missing(EP13a) & inlist(EP3,1,8,9) & EP12 == 1 // des individus pour qu
 
 *exportation 
 
-*export excel interview__key HH13 EP13a EP3 EP12 using "$folderpath/document/EP13a.xlsx" if missing(EP13a) & inlist(EP3,1,8,9) & EP12 == 1, firstrow(variables) replace
+quietly count if missing(EP13a) & inlist(EP3,1,8,9) & EP12 == 1
+if r(N)>0 {
+export excel interview__key HH13 EP13a EP3 EP12 using "$folderpath/document/EP13a.xlsx" if missing(EP13a) & inlist(EP3,1,8,9) & EP12 == 1, firstrow(variables) replace
+}
 
 *proposition d'imputation
 * 
 * br EP3 EP13 EP1a EP1b EP11 EP12 EP13a if missing(EP13a) & inlist(EP3,1,8,9) & EP12 == 1
 
-
+replace EP13a = 3 if missing(EP13a) & inlist(EP3,1,8,9) & EP12 == 1
 
 
 //2)
@@ -1967,8 +1990,6 @@ count if !missing(EP13a) & (!inlist(EP3,1,8,9,.,.a) | EP12 == 2)
 
 count if missing(EP2jb) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15 // 21 individus pour qui la question n'a pas été répondu
 
-
-
 *exportation 
 
 quietly count if missing(EP2jb) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15
@@ -1976,15 +1997,12 @@ if r(N)>0 {
 export excel interview__key HH13 EP2jb using "$folderpath/document/EP2jb.xlsx" if missing(EP2jb) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15, firstrow(variables) replace
 }
 
-*
-
-
 
 *proposition de correction 
 * 
 * br EP1a EP1b EP3 EP11 EP12 EP2jb if missing(EP2jb) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15  
 
-replace EP2jb = 2 if missing(EP2jb) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15 // après check des autres caractéristiques, les personnes concernées sont plus susceptible de ne pas avoir eu une promotion au poste actuel car soit à leur propre compte ou ayant commencé à travailler depuis peu de temps. 
+replace EP2jb = 2 if missing(EP2jb) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15 & EP1a!= "##N/A##" // après check des autres caractéristiques, les personnes concernées sont plus susceptible de ne pas avoir eu une promotion au poste actuel car soit à leur propre compte ou ayant commencé à travailler depuis peu de temps. 
 
 
 //2) 
@@ -2002,7 +2020,7 @@ replace EP2jb =. if !missing(EP2jb) & (EN_EMP == 0 | M4Confirm <15 )
 
 //1) 
 
-count if missing(EP2ka) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15 // 23 individus pour qui l'info est manquante 
+count if missing(EP2ka) & EN_EMP == 1 & !inlist(M4Confirm,.,.a) & M4Confirm >=15 & EP1a != "##N/A##" // 23 individus pour qui l'info est manquante 
 
 *exportation
 
@@ -2025,7 +2043,7 @@ replace EP2ka = 2023 if V1interviewkey == "98-18-66-84" & membre_id_v1 == "2"
 replace EP2ka = 2021 if V1interviewkey == "26-27-28-98" & membre_id_v1 == "1"
 */
 
-*replace EP2ka = 9998 if EP2ka ==.a
+replace EP2ka = 9998 if EP2ka ==.a & EP1a != "##N/A##"
 
 
 
@@ -2099,11 +2117,11 @@ replace EP2k1_m =. if !missing(EP2k1_m) & inlist(EP2ka,.,.a,9998)
 //3)
 //4)
 
-/////////////////EP2k. Depuis combien d’année avez-vous com mencé à travailler dans cette entreprise ou cet endroit dans votre emploi principal ? 
+/////////////////EP2k. Depuis combien d’année avez-vous commencé à travailler dans cette entreprise ou cet endroit dans votre emploi principal ? 
 
 //1) 
 
-count if missing(EP2k) &  EP2ka==9998 //RAS, car il s'agit des personnes dont nous venons d'imputer l'information à EP2ka
+count if missing(EP2k) &  EP2ka==9998  & EP1a != "##N/A##" //
 
 //2) 
 
@@ -2377,10 +2395,10 @@ export excel interview__key HH13 EP17 using "$folderpath/document/EP17.xlsx" if 
 
 * br EP1a EP1b EP3 EP11 EP6a EP17 if missing(EP17) & inlist(EP11,3,4,6,7) // au vu des informations sur l'activité et le mode de revenu, la reponse à EP17 est sensé etre "entièrement à la vente"
 
-replace EP17 = 1 if missing(EP17) & EP3 == 3 & inlist(EP11, 3,4)
+replace EP17 = 1 if missing(EP17) & inlist(EP11,3,4,6,7)
 
 
-* br EP1a EP1b EP3 EP11 EP6a EP17 if EP17==3
+*br EP1a EP1b EP3 EP11 EP6a EP17 if EP17==3
 
 //2) 
 
@@ -2465,6 +2483,9 @@ count if missing(EP18) & membre_id_v1_IND == "##N/A##" & inlist(EP11,3,4,6,7)
 
 * br EP1a EP1b EP3 EP11 EP6a EP17 EP18 if  missing(EP18) & membre_id_v1_IND == "##N/A##" & inlist(EP11,3,4,6,7) 
 
+replace EP18 = 9998 if missing(EP18) & membre_id_v1_IND == "##N/A##" & inlist(EP11,3,4,6,7) 
+
+
 //2)
 
 count if !missing(EP18) & ((membre_id_v1_IND != "##N/A##" & membre_id_v1_IND != "")  | !inlist(EP11,3,4,6,7,.,.a))
@@ -2480,9 +2501,20 @@ count if !missing(EP18) & ((membre_id_v1_IND != "##N/A##" & membre_id_v1_IND != 
 
 foreach var of varlist EP19 - EP23 {
 
-count if missing(`var') & inlist(EP11,3,4,6,7) // RAS car il s'agit des individus pour qui nous avons corrigé l'information à EP11
+count if missing(`var') & inlist(EP11,3,4,6,7) 
 
 }
+
+* Correction remplacement par le mode de la série
+foreach var of varlist EP19 - EP23 {
+egen mod_`var' = mode(`var')
+
+replace `var' = mod_`var' if missing(`var') & inlist(EP11,3,4,6,7) 
+
+cap drop mod_`var'
+}
+
+
 
 count if EP19 ==.a
 count if EP20 ==.a // RAS
@@ -2526,21 +2558,21 @@ count if !missing(`var') & !inlist(EP11,3,4,6,7,.,.a) // RAS
 //1) 
 
 foreach var of varlist EP24__1-EP24__9998 {
-
-count if missing(`var') & inlist(EP11,3,4,6,7) //// RAS car il s'agit des individus pour qui nous avons corrigé l'information à EP11 // certains necessite des corrections
-
-
+count if missing(`var') & inlist(EP11,3,4,6,7) 
 }
+
+foreach var of varlist EP24__1-EP24__9998 {
+replace `var' = 0 if missing(`var') & inlist(EP11,3,4,6,7) 
+}
+
+
+replace EP24__9998 = 1 if EP24__1==0 & EP24__2 == 0 & EP24__3 == 0 & EP24__4 == 0 & EP24__5 == 0
 
 *proposition de correction 
 
 foreach var of varlist EP24__1 EP24__2 EP24__3 EP24__4 EP24__9998  {
-
-count if missing(`var') & inlist(EP11,3,4,6,7) //// RAS car il s'agit des individus pour qui nous avons corrigé l'information à EP11 // certains necessite des corrections
-
+count if missing(`var') & inlist(EP11,3,4,6,7)
 *replace `var' = 0 if missing(`var') & inlist(EP11,3,4,6,7) & `var' ==.a
-
-
 }
 
 *replace EP24__5 = 1 if EP24__5 ==.a
@@ -2887,11 +2919,7 @@ export excel interview__key HH13 EP26A EP3 using "$folderpath/document/EP26A.xls
 * br EP1a EP1b EP3 EP11 EP6a  EP26A V1interviewkey membre_id_v1 if EP26A==.a // nous nous aidons des informations à T3
 
 
-replace EP26A = 2 if (V1interviewkey=="21-29-23-96" & membre_id_v1 == "1")
-
-replace EP26A = 1 if (V1interviewkey=="40-12-12-42" & membre_id_v1 == "2")
-
-replace EP26A = 2 if (V1interviewkey=="98-18-66-84" & membre_id_v1 == "1")
+replace EP26A = 2 if (V1interviewkey=="80-44-77-77" & membre_id_v1 == "1")
 
 
 
@@ -2936,7 +2964,10 @@ count if !missing(EP26B) & (!inlist(EP3,5,.,.a) |!inlist(EP4,1,2,.,.a)) //RAS
 
 //1)
 
-count if missing(EP27A) & EP26A == 2 //RAS
+count if missing(EP27A) & EP26A == 2 
+
+*Correction 
+replace EP27A = 5 if missing(EP27A) & EP26A == 2
 
 //2)
 
@@ -3055,7 +3086,7 @@ count if missing(EP28) & ((inlist(EP3,1,8,9) | ( inlist(EP3,5,6)  & (EP6__1 == 1
 
 replace EP28 = 1 if EP28 ==.a & EP3==1 & EP11 == 1
 
-replace EP28 = 1 if EP28 ==.a & EP1b == "SURVEILLANCE DE SOCIETE"
+*replace EP28 = 1 if EP28 ==.a & EP1b == "SURVEILLANCE DE SOCIETE"
 **/
 
 
@@ -3079,7 +3110,7 @@ count if missing(EP29) & inlist(EP28,1,2) //
 * br EP1a EP1b EP3 EP11 EP29 if missing(EP29) & inlist(EP28,1,2) //
 
 *Correction
-replace EP29 = 3 if missing(EP29) & inlist(EP1b, "INSPECTEUR DETECTEUR DE DROGUES ET STUPEFIANTS", "SURVEILLANCE DE SOCIETE")
+*replace EP29 = 3 if missing(EP29) & inlist(EP1b, "INSPECTEUR DETECTEUR DE DROGUES ET STUPEFIANTS", "SURVEILLANCE DE SOCIETE")
  
 //2)
 
@@ -3429,8 +3460,6 @@ count if EP43a > 100 & !missing(EP43a) // le pourcentage ne peut pas etre supér
 
 //1)
 
-
-
 count if missing(EP44) & (membre_id_v1_IND =="##N/A##" & (inlist(EP3,1,8,9) | (inlist(EP3,5,6) & (EP6__1 == 1 | EP6__2 == 1 | EP6__3 == 1 | EP6__5 == 1 | EP6__6 == 1 | EP6__7 == 1 |  EP6__9 == 1 | EP6__11 == 1 | EP6__12 == 1 ))))
 
 *exportation
@@ -3440,9 +3469,6 @@ count if missing(EP44) & (membre_id_v1_IND =="##N/A##" & (inlist(EP3,1,8,9) | (i
 
 
 //2)
-
-
-
 count if !missing(EP44) & !(membre_id_v1_IND =="##N/A##" & (inlist(EP3,1,8,9) | (inlist(EP3,5,6) & (EP6__1 == 1 | EP6__2 == 1 | EP6__3 == 1 | EP6__5 == 1 | EP6__6 == 1 | EP6__7 == 1 |  EP6__9 == 1 | EP6__11 == 1 | EP6__12 == 1 )))) & membre_id_v1_IND !=""
 
 *exportation

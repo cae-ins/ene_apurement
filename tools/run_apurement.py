@@ -119,11 +119,14 @@ def run_stata(step: str, quarter: str | None) -> int:
     return 0
 
 
-def run_checks() -> int:
+def run_checks(quarter: str | None) -> int:
+    env = os.environ.copy()
+    if quarter:
+        env["ENE_QUARTER"] = quarter
     status = 0
     for script in STATIC_CHECKS:
         print(f"--- {script}")
-        status |= subprocess.call([sys.executable, str(ROOT / "tools" / script)], cwd=ROOT)
+        status |= subprocess.call([sys.executable, str(ROOT / "tools" / script)], cwd=ROOT, env=env)
     return 1 if status else 0
 
 
@@ -133,7 +136,7 @@ def main() -> int:
     parser.add_argument("--quarter", default=None, help="TX_YYYY (défaut : ENE_QUARTER)")
     args = parser.parse_args()
     if args.step == "check":
-        return run_checks()
+        return run_checks(args.quarter)
     return run_stata(args.step, args.quarter)
 
 

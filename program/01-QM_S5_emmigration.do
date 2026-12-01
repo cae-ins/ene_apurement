@@ -1,6 +1,6 @@
 *******************************************************************************
 *      VERIFICATION ET TRAITEMENT DE LA SECTION "EMIGRATION" (ME)             *
-*      ENQUETE EMPLOI - VOLET MENAGE (ENEM) - T3 2026                         *
+*      ENQUETE EMPLOI - VOLET MENAGE (ENEM) - T2 2026                         *
 *                                                                             *
 *      RESPONSABLE : DIABATE BEN ISMAEL                                       *
 *                                                                             *
@@ -10,9 +10,6 @@
 *      Sortie : $standard_menage\QM_S5_emmigration.dta                        *
 *      Erreurs: $folderpath/document/Err_ME*.xlsx                             *
 *                                                                             *
-*      Les effectifs notés en commentaire (//) sont ceux observés sur la      *
-*      base T3 2026 au 06/11/2026 : 2 627 ménages en 1er passage,             *
-*      24 ménages avec émigré(s), 28 émigrés.                                 *
 *******************************************************************************
 
 **********************LES ETAPES DE L'APUREMENT*********************************
@@ -45,8 +42,19 @@ end
 
 *--- Nombre d'émigrés par ménage dans la base des émigrés (pour la cohérence ME2A)
 use "$datain_standard\QM_S5_emmigration.dta", clear
-gen nb_emigres = 1
-collapse (sum) nb_emigres, by(interview__key)
+local n_emigres = _N
+display as result "Nombre d'émigrés dans la base : `n_emigres'"
+// 0 émigré au T2
+
+* AMELIORATION : collapse impossible sur une base vide -> base ménage vide
+if `n_emigres' > 0 {
+	gen nb_emigres = 1
+	collapse (sum) nb_emigres, by(interview__key)
+}
+else {
+	keep interview__key
+	gen nb_emigres = .
+}
 tempfile nb_emig
 save `nb_emig'
 
@@ -54,12 +62,10 @@ save `nb_emig'
 ********************************************************************************
 *  PARTIE A : NIVEAU MENAGE (ME1, ME2A, ME2B) - base QM_S0_identification
 *  Champ de la section : ménage enquêté (hha renseigné) & 1er passage (rgmen == 1)
-*  NB : l'ancien programme contrôlait ces questions dans la base des émigrés,
-*  où ne figurent que les ménages ayant répondu "Oui" ; les ménages sans
-*  réponse à ME1 ne pouvaient donc pas être détectés.
 ********************************************************************************
 
 use "$datain_standard\QM_S0_identification.dta", clear
+// 7 357 ménages
 
 merge 1:1 interview__key using `nb_emig', keep(master match)
 replace nb_emigres = 0 if _merge == 1
@@ -67,6 +73,15 @@ drop _merge
 
 cap drop menage_enq
 gen menage_enq = !inlist(hha, "", "##N/A##")
+
+*--- NOUVEAU : répartition des ménages par passage
+tab rgmen menage_enq, missing
+// Aucun ménage en 1er passage au T2 : rgmen = 2 (2 365), 3 (2 499), 4 (2 493)
+
+count if menage_enq == 1 & rgmen == 1
+local n_champ = r(N)
+if `n_champ' == 0 display as error "ATTENTION : aucun ménage dans le champ de la section émigration (pas de 1er passage)"
+// 0 ménage dans le champ
 
 *--- Nombre de noms saisis dans la liste ME2B
 cap drop nb_noms
@@ -85,20 +100,22 @@ local idm interview__key HH2 HH12 HH13 rgmen hha
 
 ** 1. Valeurs manquantes
 count if missing(ME1) & menage_enq == 1 & rgmen == 1
-// 1 ménage (67-01-56-38, entretien non clôturé : HH14 vide)
+// RAS (aucun ménage dans le champ)
 
 export_err `idm' ME1 HH14 if missing(ME1) & menage_enq == 1 & rgmen == 1, fichier(Err_ME1_NA)
 
 ** 2. Vérification des sauts
 count if !missing(ME1) & (menage_enq == 0 | rgmen != 1)
-// RAS
+// RAS (ME1 vide pour les 7 357 ménages)
+
+export_err `idm' ME1 ME2A if !missing(ME1) & (menage_enq == 0 | rgmen != 1), fichier(Err_ME1_hors_champ)
 
 ** 3. Valeurs permises
 count if !inlist(ME1, 1, 2) & !missing(ME1)
 // RAS
 
 count if ME1 == 1
-// 24 ménages déclarent au moins un émigré
+// 0 ménage déclare un émigré
 
 *==============================================================================*
 *  ME2A : nombre de membres installés à l'étranger   -   Champ : ME1 == 1
@@ -126,15 +143,15 @@ count if nb_noms == 0 & ME1 == 1
 
 ** 2. Vérification des sauts
 count if nb_noms > 0 & ME1 != 1
-// RAS
+// RAS (aucun nom saisi)
 
 ** 4. Cohérence : nombre déclaré (ME2A) = nombre de noms (ME2B) = nombre de lignes
 **    dans la base des émigrés (contrôle W2 du questionnaire)
 count if ME1 == 1 & (nb_noms != ME2A | nb_emigres != ME2A)
-// RAS (20 ménages avec 1 émigré, 3 avec 2, 1 avec 3)
+// RAS
 
 count if nb_emigres > 0 & ME1 != 1
-// RAS (pas d'émigré pour un ménage ayant répondu Non)
+// RAS (pas d'émigré pour un ménage n'ayant pas répondu Oui)
 
 export_err `idm' ME1 ME2A nb_noms nb_emigres if (ME1 == 1 & (nb_noms != ME2A | nb_emigres != ME2A)) | (nb_emigres > 0 & ME1 != 1), fichier(Err_ME2A_coherence)
 
@@ -147,15 +164,17 @@ save `menage_em'
 ********************************************************************************
 *  PARTIE B : NIVEAU EMIGRE (ME3 à ME9) - base QM_S5_emmigration
 *  Champ : tous les émigrés listés en ME2B (la ligne n'existe que si ME1 == 1)
+*  Au T2, la base est vide : tous les contrôles ci-dessous donnent 0.
 ********************************************************************************
 
+* AMELIORATION : chemin complet (le T3 ouvrait la base sans $datain_standard)
 use "$datain_standard\QM_S5_emmigration.dta", clear
+// 0 émigré
 
 merge m:1 interview__key using `menage_em', keep(master match)
 count if _merge == 1
 // RAS (tous les émigrés retrouvent leur ménage)
 drop _merge
-// 28 émigrés
 
 *--- Dates de référence
 cap drop annee_hha mois_hha date_ref annee_ref mois_ref
@@ -176,6 +195,11 @@ gen commentaire = ""
 ** Contrôle préalable : émigré listé alors que le ménage n'a pas répondu Oui à ME1
 count if ME1 != 1
 // RAS
+
+** NOUVEAU : émigré listé pour un ménage hors 1er passage
+count if rgmen != 1
+// RAS
+export_err `id' rgmen ME1 if ME1 != 1 | rgmen != 1, fichier(Err_ME_hors_champ)
 
 *==============================================================================*
 *  ME3 : sexe   -   Modalités : 1 Masculin, 2 Féminin
@@ -205,10 +229,12 @@ count if !inrange(ME4, 0, 99) & ME4 != 998 & !missing(ME4)
 // RAS
 
 count if ME4 == 998
-// 3 émigrés dont l'âge au départ est inconnu (pour information)
+// RAS (âge au départ inconnu)
 
 *==============================================================================*
 *  ME5A1 : année de départ   -   Valeurs : 1960 à l'année de l'entretien, 9998
+*  NB : le contrôle W1 du questionnaire borne encore l'année à 2023 : borne à
+*  mettre à jour dans le questionnaire. Le programme utilise l'année de l'entretien.
 *==============================================================================*
 
 ** 1. Valeurs manquantes
@@ -217,19 +243,17 @@ count if missing(ME5A1)
 
 ** 3. Valeurs permises
 count if !inrange(ME5A1, 1960, annee_hha) & ME5A1 != 9998 & !missing(ME5A1)
-// 1 émigré avec ME5A1 = 2 : l'agent a saisi le nombre d'années au lieu de l'année
+// RAS (1 cas au T3 : durée saisie au lieu de l'année)
 
 replace commentaire = commentaire + "ME5A1 non valide (durée saisie au lieu de l'année); " if !inrange(ME5A1, 1960, annee_hha) & ME5A1 != 9998 & !missing(ME5A1)
 export_err `id' ME5A1 ME5M1 ME5A ME5M hha commentaire if !inrange(ME5A1, 1960, annee_hha) & ME5A1 != 9998 & !missing(ME5A1), fichier(Err_ME5A1_valeurs)
 
 *--- Correction : une durée de 0 à 5 ans est convertie en année de départ
 replace ME5A1 = annee_hha - ME5A1 if inrange(ME5A1, 0, 5)
-// ME5A1 = 2 devient 2024 (ME5M1 reste "Ne sait pas")
 
 ** 4. Cohérence avec la période de référence de ME1 (5 dernières années)
 count if inrange(ME5A1, 1960, annee_hha) & (ME5A1 < annee_ref | (ME5A1 == annee_ref & inrange(ME5M1, 1, 12) & ME5M1 < mois_ref)) & !missing(annee_ref)
-// 8 émigrés partis avant la période (2011, 2014, 2018, 4 en 2019, 2020) :
-// ils sont hors champ de la question ME1. Exportés, pas supprimés.
+// RAS (8 cas au T3)
 
 replace commentaire = commentaire + "Départ antérieur aux 5 dernières années (hors champ ME1); " if inrange(ME5A1, 1960, annee_hha) & (ME5A1 < annee_ref | (ME5A1 == annee_ref & inrange(ME5M1, 1, 12) & ME5M1 < mois_ref)) & !missing(annee_ref)
 export_err `id' ME5A1 ME5M1 ME1_date hha commentaire if inrange(ME5A1, 1960, annee_hha) & (ME5A1 < annee_ref | (ME5A1 == annee_ref & inrange(ME5M1, 1, 12) & ME5M1 < mois_ref)) & !missing(annee_ref), fichier(Err_ME5A1_hors_periode)
@@ -254,9 +278,6 @@ count if !missing(ME5M1) & (missing(ME5A1) | ME5A1 == 9998)
 count if !inrange(ME5M1, 1, 12) & ME5M1 != 9998 & !missing(ME5M1)
 // RAS
 
-count if ME5M1 == 9998
-// 11 émigrés dont le mois de départ est inconnu (pour information)
-
 *==============================================================================*
 *  ME5A : depuis combien d'années est-il parti ?   -   Champ : ME5A1 == 9998
 *  Valeurs : 0 à 5 (contrôle du questionnaire), 98 ou 9998 = ne sait pas
@@ -272,7 +293,7 @@ count if !missing(ME5A) & ME5A1 != 9998
 
 ** 3. Valeurs permises
 count if !inrange(ME5A, 0, 5) & !inlist(ME5A, 98, 9998) & !missing(ME5A)
-// RAS (1 seul émigré concerné, parti depuis 3 ans)
+// RAS
 
 *==============================================================================*
 *  ME5M : nombre de mois en plus de ME5A
@@ -288,7 +309,6 @@ count if !missing(ME5M) & (missing(ME5A) | inlist(ME5A, 98, 9998))
 // RAS
 
 ** 3. Valeurs permises
-// (l'ancien programme ne contrôlait que les cas où ME5A était renseigné)
 count if !inrange(ME5M, 1, 12) & ME5M != 9998 & !missing(ME5M)
 // RAS
 
@@ -306,7 +326,7 @@ export_err `id' ME4 ME6 commentaire if missing(ME6) & ME4 > 3 & !missing(ME4), f
 
 ** 2. Vérification des sauts
 count if !missing(ME6) & ME4 <= 3
-// RAS (les 2 enfants de 1 et 3 ans n'ont pas de niveau)
+// RAS
 
 ** 3. Valeurs permises
 count if !inrange(ME6, 0, 12) & !missing(ME6)
@@ -329,9 +349,8 @@ count if missing(ME7)
 // RAS
 
 ** 3. Valeurs permises
-// (l'ancien programme comptait aussi les valeurs manquantes)
 count if !inrange(ME7, 1, 216) & !missing(ME7)
-// RAS (Burkina Faso 7, France 6, Mali 3, Italie, États-Unis, Ghana, Tunisie 2 chacun...)
+// RAS
 
 *==============================================================================*
 *  ME8 : raison principale du départ   -   Modalités : 1 à 9
@@ -357,16 +376,16 @@ export_err `id' ME4 ME8 if ME4 < 15 & inlist(ME8, 3, 4), fichier(Err_ME8_coheren
 *==============================================================================*
 
 ** 1. Valeurs manquantes
-count if missing(ME8_Aut) & ME8 == 9
+count if trim(ME8_Aut) == "" & ME8 == 9
 // RAS
 
 ** 2. Vérification des sauts
-count if !missing(ME8_Aut) & ME8 != 9
+count if trim(ME8_Aut) != "" & ME8 != 9
 // RAS
 
 ** 4. Cohérence : précision correspondant à une modalité existante
 count if ME8 == 9 & ustrregexm(ustrupper(ME8_Aut), "GRANDS? ?PARENTS|REJOINDRE|RETROUVER")
-// 1 émigré ("RETROUVER SES GRANDS PARENTS") -> regroupement familial
+// RAS
 
 *--- Correction
 replace ME8 = 1 if ME8 == 9 & ustrregexm(ustrupper(ME8_Aut), "GRANDS? ?PARENTS|REJOINDRE|RETROUVER")
@@ -385,13 +404,10 @@ count if missing(ME9)
 count if !inrange(ME9, 1, 11) & ME9 != 9998 & !missing(ME9)
 // RAS
 
-count if ME9 == 9998
-// 3 émigrés (pour information)
-
 ** 4. Cohérence âge au départ / catégorie
 // Enfants de moins de 15 ans classés comme actifs occupés (1 à 6)
 count if ME4 < 15 & inrange(ME9, 1, 6)
-// 1 émigré de 14 ans "Aide familial" (exporté, pas corrigé)
+// RAS
 
 export_err `id' ME4 ME8 ME9 ME9_Aut if ME4 < 15 & inrange(ME9, 1, 6), fichier(Err_ME9_coherence)
 
@@ -400,21 +416,18 @@ export_err `id' ME4 ME8 ME9 ME9_Aut if ME4 < 15 & inrange(ME9, 1, 6), fichier(Er
 *==============================================================================*
 
 ** 1. Valeurs manquantes
-count if missing(ME9_Aut) & inlist(ME9, 10, 11)
+count if trim(ME9_Aut) == "" & inlist(ME9, 10, 11)
 // RAS
 
 ** 2. Vérification des sauts
-count if !missing(ME9_Aut) & !inlist(ME9, 10, 11)
+count if trim(ME9_Aut) != "" & !inlist(ME9, 10, 11)
 // RAS
 
 ** 4. Cohérence : précisions correspondant à une modalité existante
-// Enfants en bas âge classés en "Autres" -> "Autres inactifs"
 count if ME9 == 11 & ME4 < 15
-// 2 émigrés ("TROP JEUNE", "IL ETAIT ENCORE NOURRISSON")
-
-// Activité commerciale classée en "Autres" -> "Indépendant non agricole"
+// RAS
 count if ME9 == 11 & ustrregexm(ustrupper(ME9_Aut), "VENDEUR|VENDEUSE|COMMER")
-// 1 émigré ("VENDEUR DE TELEPHONE")
+// RAS
 
 *--- Correction
 replace ME9 = 10 if ME9 == 11 & ME4 < 15
@@ -429,4 +442,7 @@ replace ME9_Aut = "" if !inlist(ME9, 10, 11)
 drop commentaire annee_hha mois_hha date_ref annee_ref mois_ref
 drop HH2 HH12 HH13 rgmen hha ME1 ME2A ME1_date
 
+cap program drop export_err
+
 save "$standard_menage\QM_S5_emmigration.dta", replace
+// Base vide au T2 (structure conservée)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import unicodedata
 
 import pandas as pd
@@ -23,70 +24,50 @@ class SpreadsheetSpec:
     staging_file: str
 
 
-SPECS = (
-    SpreadsheetSpec(
-        "codification_emploi_principal_T3_2026_v3.xlsx",
-        "Emploi_principal",
-        {
-            "interview__key": "interview__key",
-            "membres__id": "membres__id",
-        },
-        "code_citp_emp_principal",
-        "membres.dta",
-    ),
-    SpreadsheetSpec(
-        "codification_emploi_secondaire_T3_2026.xlsx",
-        "Emploi_secondaire",
-        {
-            "interview__key": "interview__key",
-            "membres__id": "membres__id",
-        },
-        "code_citp_emp_secondaire",
-        "membres.dta",
-    ),
-    SpreadsheetSpec(
-        "codification_autre_emploi_T3_2026.xlsx",
-        "Autre_emploi",
-        {
-            "interview__key": "interview__key",
-            "membres__id": "membres__id",
-            "r_activite_s__id": "r_activite_s__id",
-        },
-        "code_citp_autre_emploi",
-        "r_activite_s.dta",
-    ),
-    SpreadsheetSpec(
-        "codification_emploi_secondaire_T3_2026__ciap_activite_secondaire_final.xlsx",
-        "Sheet1",
-        {
-            "interview__key": "interview__key",
-            "membres__id": "membres__id",
-        },
-        "Code activite",
-        "membres.dta",
-    ),
-    SpreadsheetSpec(
-        "codification_emploi_principal_T3_2026__ciap_activite_principale_final.xlsx",
-        "Sheet1",
-        {
-            "interview__key": "interview__key",
-            "membres__id": "membres__id",
-        },
-        "Code activite",
-        "membres.dta",
-    ),
-    SpreadsheetSpec(
-        "codification_autre_emploi_T3_2026__ciap_pluriactivite_final.xlsx",
-        "Sheet1",
-        {
-            "interview__key": "interview__key",
-            "membres__id": "membres__id",
-            "r_activite_s__id": "r_activite_s__id",
-        },
-        "Code",
-        "r_activite_s.dta",
-    ),
-)
+KEYS_MEMBRE = {"interview__key": "interview__key", "membres__id": "membres__id"}
+KEYS_ACTIVITE = {**KEYS_MEMBRE, "r_activite_s__id": "r_activite_s__id"}
+
+# Classeurs par trimestre. None = pas de classeur ce trimestre
+# (00-codification_brute.do crée alors les variables vides).
+QUARTER_FILES = {
+    "T2_2026": {
+        "citp_principal": "codification_emploi_principal_T2_2026.xlsx",
+        "citp_secondaire": None,
+        "citp_pluri": "codification_autre_emploi_T2_2026.xlsx",
+        "ciap_principal": "codification_emploi_principal_T2_2026__ciap_activite_principale_auto.xlsx",
+        "ciap_secondaire": None,
+        "ciap_pluri": "codification_autre_emploi_T2_2026__ciap_pluriactivite_auto.xlsx",
+    },
+    "T3_2026": {
+        "citp_principal": "codification_emploi_principal_T3_2026_v3.xlsx",
+        "citp_secondaire": "codification_emploi_secondaire_T3_2026.xlsx",
+        "citp_pluri": "codification_autre_emploi_T3_2026.xlsx",
+        "ciap_principal": "codification_emploi_principal_T3_2026__ciap_activite_principale_final.xlsx",
+        "ciap_secondaire": "codification_emploi_secondaire_T3_2026__ciap_activite_secondaire_final.xlsx",
+        "ciap_pluri": "codification_autre_emploi_T3_2026__ciap_pluriactivite_final.xlsx",
+    },
+}
+
+# Feuille, clés, colonne du code et base de staging de chaque type de classeur.
+LAYOUT = {
+    "citp_principal": ("Emploi_principal", KEYS_MEMBRE, "code_citp_emp_principal", "membres.dta"),
+    "citp_secondaire": ("Emploi_secondaire", KEYS_MEMBRE, "code_citp_emp_secondaire", "membres.dta"),
+    "citp_pluri": ("Autre_emploi", KEYS_ACTIVITE, "code_citp_autre_emploi", "r_activite_s.dta"),
+    "ciap_secondaire": ("Sheet1", KEYS_MEMBRE, "Code activite", "membres.dta"),
+    "ciap_principal": ("Sheet1", KEYS_MEMBRE, "Code activite", "membres.dta"),
+    "ciap_pluri": ("Sheet1", KEYS_ACTIVITE, "Code", "r_activite_s.dta"),
+}
+
+
+def specs_for(quarter: str) -> tuple[SpreadsheetSpec, ...]:
+    if quarter not in QUARTER_FILES:
+        raise RuntimeError(f"Pas de classeurs de codification déclarés pour {quarter}")
+    files = QUARTER_FILES[quarter]
+    return tuple(
+        SpreadsheetSpec(files[kind], *LAYOUT[kind])
+        for kind in LAYOUT
+        if files.get(kind)
+    )
 
 
 def normalized_column(name: object) -> str:
@@ -147,6 +128,9 @@ def validate_spec(spec: SpreadsheetSpec, staging_keys: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    quarter = os.environ.get("ENE_QUARTER", "T3_2026")
+    print(f"Trimestre : {quarter}")
+    SPECS = specs_for(quarter)
     staging_keys: dict[str, pd.DataFrame] = {}
     for staging_file in {spec.staging_file for spec in SPECS}:
         keys = sorted(
