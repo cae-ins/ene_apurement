@@ -339,16 +339,16 @@ count if !missing(PL3_H) & PL3_H >168
 count if !missing(PL3_H) & PL3_H ==0
 * br if !missing(PL3_H) & PL3_H ==0 
 
-* Correction : remplacement par la moyenne
-cap drop med_PL3_H
-egen med_PL3_H = median(PL3_H)
-replace PL3_H = med_PL3_H if !missing(PL3_H) & PL3_H ==0
-cap drop med_PL3_H
+* Correction : remplacement par la médiane (statut, secteur, métier CITP et branche de l'emploi principal)
+cap drop EP3 EP11 code_citp_emp_principal branche1
+merge m:1 interview__key membres__id using "$standard_individu\INDIV_S3_emploi_principal.dta", keepus(EP3 EP11) keep(master match) nogen
+merge m:1 interview__key membres__id using "$datain_brute\membres.dta", keepus(code_citp_emp_principal branche1) keep(master match) nogen
+imputer_mediane PL3_H, cible(!missing(PL3_H) & PL3_H ==0) valides(PL3_H > 0 & PL3_H <= 168) globale
 
 *Etape4: Les reponses données sont elles coherentes au regard des precedentes? RAS
 
 ***************Effacement des variables ajoutées
-cap drop HH2 HH3 HH4 HH6 HH8B HH13 EN_EMP EP11 EP3 CodeCIAPactivité code_citp_emp_principal code_citp_emp_secondaire
+cap drop HH2 HH3 HH4 HH6 HH8B HH13 EN_EMP EP11 EP3 CodeCIAPactivité code_citp_emp_principal code_citp_emp_secondaire branche1
 *CodeCIAPactivité code_citp_emp_principal code_citp_emp_secondaire
 
 save "$dataout\r_activite_s.dta", replace

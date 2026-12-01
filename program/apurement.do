@@ -19,6 +19,7 @@ include "$dofiles/00-initialisation_brute_depuis_staging.do"  //Copie des versio
 include "$dofiles/00-protections_sauvegarde_brute.do" // Définition des commandes de sauvegarde sécurisée (save_safe)
 
 include "$dofiles/00-en_emploi.do" // Commandes du statut d'emploi reconstruit (calcul_en_emploi, charger_en_emploi, vider_section)
+include "$dofiles/00-imputation_mediane.do" // Commande imputer_mediane (médiane CITP x branche avec replis)
 
 include "$dofiles/00-suppression_doublons.do" // Suppression des entretiens doublons
 

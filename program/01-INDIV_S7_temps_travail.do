@@ -77,11 +77,8 @@ export excel interview__key HH13 WKT1  using "$folderpath/document/E_WKT1_0.xlsx
 **Correction (des vrais manquants):
 
    *** imputation par la mediane croisant Métier (CITP) et Secteur (Branche)
-cap drop med_WKT1
-*egen med_WKT1 = median(WKT1) if !missing(EP3) & !missing(EP11) , by(EP3 EP11 code_citp_emp_principal)
-egen med_WKT1 = median(cond(WKT1 < 9998, WKT1, .)), by(EP3 EP11) // sans le code 9998 (NE SAIT PAS)
-
-replace WKT1 = med_WKT1 if EN_EMP == 1 & M4Confirm >= 15 & missing(WKT1) & !inlist(M4Confirm,.,.a) 
+* médiane sans le code 9998 (NE SAIT PAS) ni les zéros, corrigés plus bas
+imputer_mediane WKT1, cible(EN_EMP == 1 & M4Confirm >= 15 & missing(WKT1) & !inlist(M4Confirm,.,.a)) valides(WKT1 > 0 & WKT1 < 9998)
 
 
 *replace WKT1 =.a if interview__key == "40-68-68-30" & membres__id == 1 // pour cet individu, toutes la section emploi est manquantes donc nous renvoyons sa valeurs WKT1 à une valeurs manquantes 
@@ -100,8 +97,7 @@ replace WKT1 =. if !missing(WKT1) & (EN_EMP == 0 |(M4Confirm<15 & !inlist(M4Conf
 count if !missing(WKT1) & WKT1==0 ///RAS
 
 *Correction
-replace WKT1 = med_WKT1 if !missing(WKT1) & WKT1==0
-cap drop med_WKT1
+imputer_mediane WKT1, cible(!missing(WKT1) & WKT1==0) valides(WKT1 > 0 & WKT1 < 9998)
 
 
 count if !missing(WKT1) & WKT1>168 & WKT1!=9998
@@ -128,16 +124,7 @@ count if missing(WKT2) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 &
 ***COrrection: imputation par la mediane 
 
 	*************Generalisation
-cap drop med_WKT2
-egen med_WKT2 = median(WKT2), by(EP3 EP11)
-*egen med_WKT2 = median(WKT2), by(EP3 EP11 code_citp_emp_principal)
-
-replace WKT2 = med_WKT2 if missing(WKT2) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998
-
-cap drop med_WKT2
-egen med_WKT2 = median(WKT2)
-replace WKT2 = med_WKT2 if missing(WKT2) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998
-cap drop med_WKT2
+imputer_mediane WKT2, cible(missing(WKT2) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998) valides(WKT2 > 0 & WKT2 < 9998) globale
 
 
 ***Etape2: coherence des sauts
@@ -159,16 +146,8 @@ count if missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 &
    ***Correction: imputation par la mediane 
 
 	*************Generalisation
-cap drop med_WKT3
-egen med_WKT3 = median(WKT3) if WKT1==9998, by(EP3 EP11) // T2 2026 : médiane calculée sur les seuls WKT1 == 9998
-*egen med_WKT3 = median(WKT3), by(EP3 EP11 code_citp_emp_principal)
-
-replace WKT3 = med_WKT3 if missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998
-
-cap drop med_WKT3
-egen med_WKT3 = median(WKT3)
-replace WKT3 = med_WKT3 if missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998
-cap drop med_WKT3
+* T2 2026 : médiane calculée sur les seuls WKT1 == 9998
+imputer_mediane WKT3, cible(missing(WKT3) & M4Confirm >= 15 & !inlist(M4Confirm,.,.a) & EN_EMP==1 & WKT1 == 9998) valides(WKT1 == 9998 & WKT3 > 0 & WKT3 < 9998) globale
 
 
 ***Etape2: coherence des sauts
@@ -419,11 +398,8 @@ count if  !missing(WKT10) & WKT10<=0  // le nombres d'heures habituel dans l'emp
 * 
 * br WKT10 EP3 EP11 if !missing(WKT10) & WKT10<=0 // on regarde d'abord les caractéristiques de l'individu
 
-cap drop med_WKT10
-egen med_WKT10 = median(WKT10) if !missing(WKT10) & WKT10>0 & inlist(EP3,3), by(EP3 EP11) // la median est de 16H pour les personnes à propre compte 
-
-replace WKT10 = 16 if !missing(WKT10) & WKT10<=0 & inlist(EP3,3)
-cap drop med_WKT10
+* (au T3 2026, la médiane était de 16 h pour les personnes à propre compte)
+imputer_mediane WKT10, cible(!missing(WKT10) & WKT10<=0 & inlist(EP3,3)) valides(WKT10 > 0 & WKT10 < 9998) globale
 
 /*
 cap drop med_WKT10_1
@@ -473,10 +449,7 @@ export excel interview__key HH13 WKT13 PL3 PL1 PL2 using "$folderpath/document/W
 
 ***Corection: Imputation
 
-cap drop med_WKT13
-egen med_WKT13 = median(WKT13), by(EP3 EP11 )
-replace WKT13 = med_WKT13 if WKT13 == .a
-cap drop med_WKT13
+imputer_mediane WKT13, cible(WKT13 == .a) valides(WKT13 > 0 & WKT13 < 9998)
 
 ***Etape2: coherence des sauts
 count if !missing(WKT13) & (PL3 < 2 & (PL1 != 1 & PL2 != 1))
@@ -493,10 +466,7 @@ export excel interview__key HH13 WKT14  using "$folderpath/document/WKT14_Manqua
 }
 ***Correction: RAS
 
-cap drop med_WKT14
-egen med_WKT14 = median(WKT14), by(EP3 EP11 )
-replace WKT14 = med_WKT14 if WKT14 == .a
-cap drop med_WKT14
+imputer_mediane WKT14, cible(WKT14 == .a) valides(!missing(WKT14) & WKT14 < 9998)
 
 
 
@@ -581,12 +551,12 @@ cap drop med_WKT17A
 count if NB_HEURE_TRAVAIL_TOTAL > 168 & !missing(NB_HEURE_TRAVAIL_TOTAL) & NB_HEURE_TRAVAIL_TOTAL !=9999 // visualisation des caractéristiques de l'individus
 
 cap drop med_NB_HEURE_TRAVAIL_TOTAL
-egen med_NB_HEURE_TRAVAIL_TOTAL = median(cond(NB_HEURE_TRAVAIL_TOTAL <= 168, NB_HEURE_TRAVAIL_TOTAL, .)), by(EP3 EP11) // sans les valeurs à corriger (> 168) ni le code 9999
 *egen med_NB_HEURE_TRAVAIL_TOTAL = median(NB_HEURE_TRAVAIL_TOTAL) if NB_HEURE_TRAVAIL_TOTAL <= 168, by(EP3 EP11) // la median est de 54H pour les individus avec les memes caracteristiques
 
 
 
-replace NB_HEURE_TRAVAIL_TOTAL = med_NB_HEURE_TRAVAIL_TOTAL if NB_HEURE_TRAVAIL_TOTAL > 168 & !missing(NB_HEURE_TRAVAIL_TOTAL) & NB_HEURE_TRAVAIL_TOTAL !=9999 // il faut toujours actualiser cette ligne en fonction des individus problématiques
+* médiane sans les valeurs à corriger (> 168), le code 9999 ni les zéros
+imputer_mediane NB_HEURE_TRAVAIL_TOTAL, cible(NB_HEURE_TRAVAIL_TOTAL > 168 & !missing(NB_HEURE_TRAVAIL_TOTAL) & NB_HEURE_TRAVAIL_TOTAL !=9999) valides(NB_HEURE_TRAVAIL_TOTAL > 0 & NB_HEURE_TRAVAIL_TOTAL <= 168)
 cap drop med_NB_HEURE_TRAVAIL_TOTAL
 
 
@@ -605,16 +575,7 @@ if r(N) > 0 {
 export excel interview__key HH13 WKT18  using "$folderpath/document/WKT18.xlsx" if EN_EMP == 1 & M4Confirm >= 15 & missing(WKT18) & WKT17A==2,firstrow(variables) replace
 }
 ***Correction: imputation par la mediane croisant Métier (CITP) et Secteur (Branche)
-cap drop med_WKT18
-egen med_WKT18 = median(WKT18), by(EP3 EP11 code_citp_emp_principal branche1)
-
-* Option de secours (Secteur uniquement)
-cap drop med_WKT18_large
-egen med_WKT18_large = median(WKT18), by(EP3 EP11 branche1)
-
-replace WKT18 = med_WKT18 if WKT18 == .a & !missing(med_WKT18)
-replace WKT18 = med_WKT18_large if WKT18 == .a & !missing(med_WKT18_large)
-cap drop med_WKT18 med_WKT18_large
+imputer_mediane WKT18, cible(WKT18 == .a) valides(!missing(WKT18) & WKT18 < 9998)
 
 ***Etape2: coherence des sauts
 count if !missing(WKT18) & WKT17A ==1

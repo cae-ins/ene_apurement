@@ -1014,7 +1014,9 @@ export excel interview__key HH13 M4Confirm EN_EMP EP5 using "$folderpath/documen
 /*
 * br EP1a EP1b EP3 EP5 if EP5==.a
 replace EP5 = 2 if regexm(EP1a,"JE SUIS INDEPANDANT") | regexm(EP1a,"CULTIVATEUR DE MAIS") | regexm(EP1a,"agriculteur de cacao") | regexm(EP1a,"VENDEUR DE PAGNE")
+*/
 
+* Corrections T2 2026
 replace EP5 = 2 if regexm(EP1a,"PRODUCTRICE DE YAOURT") | regexm(EP1a,"COUTURIERE") 
 replace EP5 = 1 if regexm(EP1a, "PROFESSEUR") & EP1b=="##N/A##"
 
@@ -1054,25 +1056,14 @@ count if EP5a <=0 // le nombre de personne ne peut pas etre inferieure ou égale
 replace EP5a = 1 if EP5a <=0 // On remplace par 1 le nombre de personne égal à 0.
 
 //4)
-/*
 count if EP5a  > 100 & !inlist(EP5a,.,.a,9998) // 15 valeurs sont bien trop grandes : plus de 100 employers dans l'entreprises
 
 *proposition de correction par la médiane croisant Métier (CITP) et Secteur (Branche)
 * 
 * br EP1a EP1b EP3 EP5a if EP5a  > 100 & !inlist(EP5a,.,.a,9998)
 
-cap drop med_EP5a
-egen med_EP5a = median(EP5a) if EP5a <= 100, by(EP3 EP11 code_citp_emp_principal branche1)
-
-* Option de secours (Secteur uniquement)
-cap drop med_EP5a_large
-egen med_EP5a_large = median(EP5a) if EP5a <= 100, by(EP3 EP11 branche1)
-
-* Application de la correction si valeur aberrante (>100)
-replace EP5a = med_EP5a if EP5a > 100 & !inlist(EP5a,.,.a,9998) & !missing(med_EP5a)
-replace EP5a = med_EP5a_large if EP5a > 100 & !inlist(EP5a,.,.a,9998) & missing(med_EP5a) & !missing(med_EP5a_large)
-
-cap drop med_EP5a med_EP5a_large
+* Correction des valeurs aberrantes (> 100) par la médiane des valeurs plausibles
+imputer_mediane EP5a, cible(EP5a > 100 & !inlist(EP5a,.,.a,9998)) valides(EP5a > 0 & EP5a <= 100)
 
 **ponctuelle
 
@@ -1188,7 +1179,7 @@ replace EP6__8 = 1 if EP6__1_ == 1 & !inlist(EP3,.,.a,1,8,9,10) & EN_EMP == 1 & 
 
 drop EP6__1_
 
-*/
+*
  
 count if EP3 == 1 & EP6__1 == 0 // 166 déclare etre salarié sans recevoir de salaire.
 * 
@@ -1227,7 +1218,7 @@ replace EP6a = 1 if EP3==1 & EP6__1==1 & EP6__8==0 & inlist(EP1a, "AIDE MACON")
 
 count if !inlist(EP3,.,.a,5,6,10) & EP6__10 == 1 // aucun individu qui declare ne pas etre payé alors qu'il n'est pas un travailleur familiale. 
 
-proposition de correction
+/*proposition de correction
 * 
 * br EP1a EP1b EP3 EP11 if !inlist(EP3,.,.a,5,6,10) & EP6__10 == 1 
 
@@ -1395,16 +1386,9 @@ export excel interview__key HH13 EP3 EP7 EP7B  using "$folderpath/document/EP7B.
 
 *replace EP7B = 12 if missing(EP7B) & EP7 < 8 & EP7==4
 *replace EP7B = 2 if missing(EP7B) & EP7 < 8 & EP7==7
-cap drop med_EP7B
-egen med_EP7B = median(EP7B) if !missing(EP7B) & EP7==1
-ta med_EP7B
-replace EP7B = 6 if missing(EP7B) & EP7==1
-
-cap drop med_EP7B
-egen med_EP7B = median(EP7B) if !missing(EP7B) & EP7==7
-ta med_EP7B
-replace EP7B = 2 if missing(EP7B) & EP7==7
-cap drop med_EP7B
+* (au T3 2026, les médianes étaient de 6 pour EP7 == 1 et de 2 pour EP7 == 7)
+imputer_mediane EP7B, cible(missing(EP7B) & EP7==1) valides(EP7B > 0 & EP7B < 9998) avant(EP7) globale
+imputer_mediane EP7B, cible(missing(EP7B) & EP7==7) valides(EP7B > 0 & EP7B < 9998) avant(EP7) globale
 
 
 //2)
@@ -1453,16 +1437,9 @@ export excel interview__key HH13 EP3 EP6a EP7 EP7B  EP8 using "$folderpath/docum
 
 *proposition de correction 
 
-cap drop med_EP8_1
-egen med_EP8_1 = median(EP8) if EP7 == 1 & EP3 == 3  & EP6a==8 & !inlist(EP8,.,99999998,99999999)
-ta med_EP8_1 
-replace EP8 = 1000000 if missing(EP8) & EP7 == 1 & EP3 == 3 & EP6a==8
-cap drop med_EP8_1
-
-cap drop med_EP8_2	
-egen med_EP8_2 = median(EP8) if EP7 == 7
-ta med_EP8_2
-replace EP8 = med_EP8_2 if missing(EP8) & EP7 == 7 & EP3 == 3 
+* EP8 est un montant par période EP7 : la période est la première strate de la médiane.
+imputer_mediane EP8, cible(missing(EP8) & EP7 == 1 & EP3 == 3 & EP6a==8) valides(EP8 > 0 & EP8 < 99999998) avant(EP7) globale
+imputer_mediane EP8, cible(missing(EP8) & EP7 == 7 & EP3 == 3) valides(EP8 > 0 & EP8 < 99999998) avant(EP7) globale
 
 
 /*
@@ -1544,17 +1521,10 @@ count if inrange(EP8,500,999) & !inlist(EP8,.,.a) // pour les valeurs entre 500 
 
 replace EP8 = 5000 if EP8_1== "CINQ MILLE FRANC"
 
-* Correction : salaire nul imputé par la médiane croisant statut (EP3), secteur institutionnel (EP11),
-* métier (CITP) et secteur d'activité (branche), avec replis successifs. Les codes 99999998/99999999
-* et les zéros sont exclus du calcul de la médiane.
-cap drop med_EP8 med_EP8_large med_EP8_statut
-egen med_EP8        = median(cond(EP8 > 0 & EP8 < 99999998, EP8, .)), by(EP3 EP11 code_citp_emp_principal branche1)
-egen med_EP8_large  = median(cond(EP8 > 0 & EP8 < 99999998, EP8, .)), by(EP3 EP11 branche1)
-egen med_EP8_statut = median(cond(EP8 > 0 & EP8 < 99999998, EP8, .)), by(EP3)
-replace EP8 = med_EP8        if EP8==0 & !missing(med_EP8)
-replace EP8 = med_EP8_large  if EP8==0 & !missing(med_EP8_large)
-replace EP8 = med_EP8_statut if EP8==0 & !missing(med_EP8_statut)
-cap drop med_EP8 med_EP8_large med_EP8_statut
+* Correction : salaire nul imputé par la médiane de la même période de paiement (EP7),
+* croisée avec le statut, le secteur institutionnel, le métier CITP et la branche (replis
+* successifs). Les codes 99999998/99999999 et les zéros sont exclus du calcul.
+imputer_mediane EP8, cible(EP8==0) valides(EP8 > 0 & EP8 < 99999998) avant(EP7) globale
 
 //4)
 
